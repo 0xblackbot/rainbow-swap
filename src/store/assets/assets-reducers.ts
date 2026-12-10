@@ -23,6 +23,7 @@ export const assetsReducers = createReducer<AssetsState>(
             return {
                 ...state,
                 list: createEntity(payload.list, false),
+                isFilteredList: payload.isFilteredList,
                 record: {
                     ...state.record,
                     ...newRecordData

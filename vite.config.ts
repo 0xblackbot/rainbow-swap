@@ -6,6 +6,9 @@ import type {Plugin} from 'vite';
 import mkcert from 'vite-plugin-mkcert';
 import Terminal from 'vite-plugin-terminal';
 
+// eslint-disable-next-line import/extensions -- Node's native config loader needs the extension.
+import {swapPages} from './scripts/swap-pages.ts';
+
 const matchesNodeModule = (id: string, packages: string[]) =>
     packages.some(packageName => id.includes(`/node_modules/${packageName}/`));
 
@@ -38,9 +41,10 @@ export default defineConfig(({mode}) => {
     const isDev = mode === 'development';
     const shouldAnalyze = process.env.VITE_ANALYZE === 'true';
     const apiProxyTarget = process.env.VITE_API_PROXY_TARGET;
+    const base = process.env.VITE_BASE_URL ?? '/';
 
     return {
-        base: process.env.VITE_BASE_URL ?? '/',
+        base,
         server: {
             proxy: apiProxyTarget
                 ? {'/api': {target: apiProxyTarget, changeOrigin: true}}
@@ -49,6 +53,7 @@ export default defineConfig(({mode}) => {
         plugins: [
             react(),
             tonConnectAssets,
+            ...(base === '/' ? [swapPages] : []),
             ...(isDev ? [mkcert({force: true}), Terminal()] : []),
             ...(shouldAnalyze ? [visualizer({open: true})] : [])
         ],

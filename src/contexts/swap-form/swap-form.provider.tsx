@@ -1,14 +1,20 @@
 import {FC, PropsWithChildren, useLayoutEffect} from 'react';
 
 import {SwapFormContext} from './swap-form.context';
+import {IS_TMA, WEB_LINK} from '../../globals';
 import {useSyncSwapFormWithRouter} from '../../hooks/use-set-assets-from-router-params.hook';
 
 export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
     const form = useSyncSwapFormWithRouter();
-    const {inputAsset, outputAsset} = form;
+    const {inputAsset, outputAsset, linkStatus, canonicalPath} = form;
+    const hasResolvedLink = linkStatus !== 'pending';
+    const pair = `${inputAsset.symbol} to ${outputAsset.symbol}`;
 
     useLayoutEffect(() => {
-        // Keep the HTML fallback until React takes ownership of page metadata.
+        if (!hasResolvedLink) {
+            return;
+        }
+
         const fallbackMetadata = Array.from(
             document.head.querySelectorAll('[data-app-metadata-fallback]')
         );
@@ -17,19 +23,40 @@ export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
         return () => {
             document.head.append(...fallbackMetadata);
         };
-    }, []);
+    }, [hasResolvedLink]);
+
+    useLayoutEffect(() => {
+        const pageDetails = document.getElementById('swap-page-details');
+        if (pageDetails) {
+            pageDetails.hidden =
+                IS_TMA ||
+                linkStatus === 'missing' ||
+                (linkStatus === 'ready' &&
+                    canonicalPath !== pageDetails.dataset.canonicalPath);
+        }
+    }, [canonicalPath, linkStatus]);
 
     return (
         <SwapFormContext.Provider value={form}>
-            <title>{`Swap ${inputAsset.symbol} to ${outputAsset.symbol} | Rainbow Swap`}</title>
-            <meta
-                name="description"
-                content={`Swap ${inputAsset.symbol} to ${outputAsset.symbol} at best rates and minimal price impact.`}
-            />
-            <link
-                rel="canonical"
-                href={`https://rainbow.ag/${inputAsset.slug}/${outputAsset.slug}`}
-            />
+            {linkStatus === 'ready' && (
+                <>
+                    <title>{`Swap ${pair} | Rainbow Swap`}</title>
+                    <meta
+                        name="description"
+                        content={`Swap ${pair} on TON. Rainbow Swap compares routes across TON decentralized exchanges.`}
+                    />
+                    <link
+                        rel="canonical"
+                        href={`${WEB_LINK}${canonicalPath}`}
+                    />
+                </>
+            )}
+            {linkStatus === 'missing' && (
+                <>
+                    <title>Pair not found | Rainbow Swap</title>
+                    <meta name="robots" content="noindex" />
+                </>
+            )}
             {children}
         </SwapFormContext.Provider>
     );

@@ -5,6 +5,6 @@ import {createActions} from '../utils/create-actions';
 
 export const loadAssetsListActions = createActions<
     AssetsListParams & PayloadWithRequest,
-    {list: Asset[]} & PayloadWithRequest,
+    {list: Asset[]; isFilteredList: boolean} & PayloadWithRequest,
     {error: string} & PayloadWithRequest
 >('assets/LOAD_ASSETS_LIST');

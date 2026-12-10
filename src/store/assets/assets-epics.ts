@@ -22,6 +22,7 @@ const loadAssetsListEpic: Epic<Action> = action$ =>
                 concatMap(assetsList => [
                     loadAssetsListActions.success({
                         list: assetsList,
+                        isFilteredList: Boolean(payload.searchValue),
                         requestId: payload.requestId
                     }),
                     assetsInitializedAction()

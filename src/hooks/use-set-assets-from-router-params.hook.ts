@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {useLocation, useNavigate, useParams} from 'react-router';
 
-import {TELEGRAM_SWAP_LINK, TON, USDT} from '../globals';
+import {TELEGRAM_SWAP_LINK, TON, TON_DECIMALS, USDT} from '../globals';
 import {useDispatch, useSelector} from '../store';
 import {
     useAssetSelector,
@@ -47,12 +47,14 @@ export const useSyncSwapFormWithRouter = () => {
     }));
     const hasRequestedPair = initialLink.inputAssetSlug !== undefined;
 
-    const [form, setForm] = useState<SwapFormState>({
+    const [form, setForm] = useState<SwapFormState>(() => ({
         inputAssetAddress: TON,
         outputAssetAddress: USDT,
-        inputAssetAmount: '',
+        inputAssetAmount: hasRequestedPair
+            ? ''
+            : readSwapLinkAmount(initialLink.amount, TON_DECIMALS),
         linkStatus: hasRequestedPair ? 'pending' : 'ready'
-    });
+    }));
 
     const {
         inputAssetAddress,
@@ -62,9 +64,26 @@ export const useSyncSwapFormWithRouter = () => {
     } = form;
     const inputAsset = useAssetSelector(inputAssetAddress);
     const outputAsset = useAssetSelector(outputAssetAddress);
+    const pairPath = `/${inputAsset.slug}/${outputAsset.slug}`;
+    const isDefaultPair =
+        inputAssetAddress === TON && outputAssetAddress === USDT;
     const assetsRecord = useAssetsRecordSelector();
     const isAssetsInitialized = useIsAssetsInitializedSelector();
-    const assetsLoadError = useSelector(({assets}) => assets.list.error);
+    const assetsRequest = useSelector(({assets}) => {
+        if (linkStatus !== 'pending') {
+            return 'idle';
+        }
+        if (assets.lastRequestId !== undefined) {
+            return 'loading';
+        }
+        // Only a successful, nonempty catalog response can rule out a linked token.
+        return assets.list.error ||
+            assets.isFilteredList ||
+            assets.list.data.length === 0
+            ? 'failed'
+            : 'idle';
+    });
+    const assetsLoadError = assetsRequest === 'failed';
     const isPairLinkLoading = linkStatus === 'pending' && !assetsLoadError;
 
     useEffect(() => {
@@ -99,11 +118,11 @@ export const useSyncSwapFormWithRouter = () => {
             if (!isAssetsInitialized) {
                 dispatch(assetsInitializedAction());
             }
-        } else if (isAssetsInitialized && !assetsLoadError) {
+        } else if (isAssetsInitialized && assetsRequest === 'idle') {
             setForm(current => ({...current, linkStatus: 'missing'}));
         }
     }, [
-        assetsLoadError,
+        assetsRequest,
         assetsRecord,
         dispatch,
         initialLink,
@@ -117,7 +136,9 @@ export const useSyncSwapFormWithRouter = () => {
         }
 
         const {pathname: browserPath, search, hash} = window.location;
-        const swapPath = `/${inputAsset.slug}/${outputAsset.slug}`;
+        const keepHomepage =
+            pathname === '/' && !hasRequestedPair && isDefaultPair;
+        const swapPath = keepHomepage ? '/' : pairPath;
         const swapSearch = updateSwapAmountSearch(search, inputAssetAmount);
         if (swapPath !== pathname) {
             void navigate(
@@ -133,11 +154,12 @@ export const useSyncSwapFormWithRouter = () => {
             );
         }
     }, [
-        inputAsset.slug,
+        hasRequestedPair,
         inputAssetAmount,
+        isDefaultPair,
         linkStatus,
         navigate,
-        outputAsset.slug,
+        pairPath,
         pathname,
         state
     ]);
@@ -171,6 +193,8 @@ export const useSyncSwapFormWithRouter = () => {
         outputAssetAddress,
         inputAssetAmount,
         isPairLinkLoading,
+        linkStatus,
+        canonicalPath: isDefaultPair ? '/' : pairPath,
         updateSwapForm,
         pairLinkError:
             linkStatus === 'missing'

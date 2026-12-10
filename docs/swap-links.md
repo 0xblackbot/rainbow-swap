@@ -30,3 +30,26 @@ The object has string fields `input` and `output` and optional string fields
 launch at its root. On reload, a pair already in the URL and its current amount
 take precedence. The optional referral follows existing Telegram attribution.
 Shareable web links contain the pair and amount without Telegram session data.
+
+## Search indexing
+
+The homepage stays at `/` and opens the default GRAM → USDT swap. The explicit
+`/GRAM/USDT` link opens the same swap and declares `/` as canonical. Other swap
+directions declare their preferred pair path as canonical. Canonical URLs omit
+amounts, referrals and fragments. The homepage can still read and update `amount`
+in its query string.
+
+A confirmed invalid pair keeps the form and its error visible and adds
+`noindex`. A listed pair awaiting token data keeps its build-time metadata.
+Unlisted links declare a canonical after resolving the pair. Failed, empty,
+or filtered responses cannot confirm that a linked token is missing.
+
+Generate the two indexing files in the backend repository, then copy `sitemap.xml`
+to `public/` and `sitemap-pairs.json` to `data/` together. The root-site build
+checks that the lists match and emits static HTML for each listed URL. The HTML
+includes a pair description, token addresses where the URL uses them, and ordinary
+links to selected pairs. These details sit below the live swap form once it mounts.
+They hide if the form selects a different pair or runs inside Telegram.
+
+Netlify serves those files at their extensionless paths and uses a separate swap
+shell for other links, so unknown routes do not inherit the homepage canonical.

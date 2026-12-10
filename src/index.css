@@ -141,3 +141,37 @@ input[type='number']::-webkit-outer-spin-button {
 
     --attention-bg: rgba(var(--attention-color), 0.15);
 }
+
+.swap-page-details {
+    box-sizing: border-box;
+    max-width: var(--app-max-width);
+    margin: 0 auto;
+    padding: var(--3-step);
+}
+
+.swap-page-details h1 {
+    font-size: 1.25rem;
+}
+
+.swap-page-details :is(p, dl, nav) {
+    margin-top: var(--2-step);
+    line-height: 1.5;
+}
+
+.swap-page-details dd {
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.swap-page-details ul {
+    padding-inline-start: var(--3-step);
+}
+
+.swap-page-details a {
+    color: var(--button-color);
+    text-decoration: underline;
+}
+
+.swap-page-details a:focus-visible {
+    outline: 2px solid currentColor;
+}
