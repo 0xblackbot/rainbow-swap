@@ -1,17 +1,11 @@
-import {FC, PropsWithChildren, useLayoutEffect, useState} from 'react';
+import {FC, PropsWithChildren, useLayoutEffect} from 'react';
 
 import {SwapFormContext} from './swap-form.context';
-import {TON, USDT} from '../../globals';
 import {useSyncSwapFormWithRouter} from '../../hooks/use-set-assets-from-router-params.hook';
-import {useAssetSelector} from '../../store/assets/assets-selectors';
 
 export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
-    const [inputAssetAddress, setInputAssetAddress] = useState<string>(TON);
-    const [outputAssetAddress, setOutputAssetAddress] = useState<string>(USDT);
-    const [inputAssetAmount, setInputAssetAmount] = useState('');
-
-    const inputAsset = useAssetSelector(inputAssetAddress);
-    const outputAsset = useAssetSelector(outputAssetAddress);
+    const form = useSyncSwapFormWithRouter();
+    const {inputAsset, outputAsset} = form;
 
     useLayoutEffect(() => {
         // Keep the HTML fallback until React takes ownership of page metadata.
@@ -25,28 +19,8 @@ export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
         };
     }, []);
 
-    useSyncSwapFormWithRouter(
-        inputAsset,
-        outputAsset,
-        setInputAssetAddress,
-        setOutputAssetAddress
-    );
-
     return (
-        <SwapFormContext.Provider
-            value={{
-                inputAssetAddress,
-                outputAssetAddress,
-                inputAssetAmount,
-
-                setInputAssetAddress,
-                setOutputAssetAddress,
-                setInputAssetAmount,
-
-                inputAsset,
-                outputAsset
-            }}
-        >
+        <SwapFormContext.Provider value={form}>
             <title>{`Swap ${inputAsset.symbol} to ${outputAsset.symbol} | Rainbow Swap`}</title>
             <meta
                 name="description"

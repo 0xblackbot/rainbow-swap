@@ -1,5 +1,8 @@
 import {isDefined} from '@rnw-community/shared';
+import {Address} from '@ton/core';
 import {Asset, AssetsRecord} from 'rainbow-swap-sdk';
+
+import {TON} from '../globals';
 
 export const EMPTY_ASSET: Asset = {
     address: 'unknown_token',
@@ -29,14 +32,29 @@ export const findAssetBySlug = (
     }
 
     const uppercaseSlug = slug.toUpperCase();
+    if (uppercaseSlug === 'TON' || uppercaseSlug === 'GRAM') {
+        return assetsRecord[TON];
+    }
 
     const assetBySlug = Object.values(assetsRecord).find(
-        item => item.slug === uppercaseSlug
+        item => item.slug === slug || item.slug === uppercaseSlug
     );
 
     if (isDefined(assetBySlug)) {
         return assetBySlug;
     }
 
-    return assetsRecord[slug];
+    if (Object.prototype.hasOwnProperty.call(assetsRecord, slug)) {
+        return assetsRecord[slug];
+    }
+
+    try {
+        return assetsRecord[Address.parse(slug).toString({bounceable: true})];
+    } catch (error) {
+        // A deep-link segment can also be an unrecognized token symbol.
+        if (!(error instanceof Error)) {
+            throw error;
+        }
+        return undefined;
+    }
 };

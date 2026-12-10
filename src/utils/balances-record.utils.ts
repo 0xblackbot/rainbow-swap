@@ -19,15 +19,16 @@ export const getBalancesRecord = async (
             balanceObject.jetton.address
         ).toString();
         balancesRecord[parsedAddress] = fromNano(
-            balanceObject.balance,
+            BigInt(balanceObject.balance),
             balanceObject.jetton.decimals
         );
     });
 
-    balancesRecord[TON] = fromNano(
-        BigInt(accountResponse.data.balance),
-        TON_DECIMALS
-    );
+    const tonBalance = accountResponse.data.balance;
+    if (typeof tonBalance === 'number' && !Number.isSafeInteger(tonBalance)) {
+        throw new Error('TON balance could not be read as an exact integer');
+    }
+    balancesRecord[TON] = fromNano(BigInt(tonBalance), TON_DECIMALS);
 
     return balancesRecord;
 };

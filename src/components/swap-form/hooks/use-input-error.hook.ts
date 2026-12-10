@@ -5,11 +5,11 @@ import {TON, TON_DECIMALS} from '../../../globals';
 import {useWalletAddress} from '../../../hooks/use-wallet-address.hook';
 import {useSwapMessagesSelector} from '../../../store/swap-routes/swap-routes-selectors';
 import {useAssetBalanceSelector} from '../../../store/wallet/wallet-selectors';
-import {fromNano} from '../../../utils/big-int.utils';
+import {toNano} from '../../../utils/big-int.utils';
 
-export const useInputError = () => {
+export const useInputError = (nanoInputAssetAmount: bigint) => {
     const walletAddress = useWalletAddress();
-    const {inputAssetAmount, inputAsset} = useSwapForm();
+    const {inputAsset} = useSwapForm();
 
     const inputAssetBalance = useAssetBalanceSelector(inputAsset.address);
 
@@ -21,7 +21,10 @@ export const useInputError = () => {
             return undefined;
         }
 
-        if (parseFloat(inputAssetBalance) < parseFloat(inputAssetAmount)) {
+        if (
+            toNano(inputAssetBalance, inputAsset.decimals) <
+            nanoInputAssetAmount
+        ) {
             return `You don't have enough ${inputAsset.symbol}`;
         }
 
@@ -31,9 +34,7 @@ export const useInputError = () => {
             nanoTonSendAmount += BigInt(message.amount);
         }
 
-        const tonSendAmount = fromNano(nanoTonSendAmount, TON_DECIMALS);
-
-        if (parseFloat(tonBalance) < parseFloat(tonSendAmount)) {
+        if (toNano(tonBalance, TON_DECIMALS) < nanoTonSendAmount) {
             return `Not enough GRAM to pay gas fees`;
         }
 
@@ -41,7 +42,8 @@ export const useInputError = () => {
     }, [
         walletAddress,
         inputAsset.symbol,
-        inputAssetAmount,
+        inputAsset.decimals,
+        nanoInputAssetAmount,
         inputAssetBalance,
         swapMessages,
         tonBalance

@@ -10,21 +10,25 @@ import {
 } from '../../../hooks/use-analytics.hook';
 import {useSendTransaction} from '../../../hooks/use-send-transaction.hook';
 import {FormButton} from '../../../shared/form-button/form-button';
-import {useDispatch} from '../../../store';
+import {store, useDispatch} from '../../../store';
 import {
     useSwapDisplayDataSelector,
     useSwapMessageCountSelector,
     useSwapMessagesSelector
 } from '../../../store/swap-routes/swap-routes-selectors';
 import {setPendingSwapAction} from '../../../store/wallet/wallet-actions';
-import {showErrorToast} from '../../../utils/toast.utils';
 
 interface Props {
     inputAsset: Asset;
     outputAsset: Asset;
+    isRouteReady: boolean;
 }
 
-export const SwapButton: FC<Props> = ({inputAsset, outputAsset}) => {
+export const SwapButton: FC<Props> = ({
+    inputAsset,
+    outputAsset,
+    isRouteReady
+}) => {
     const modal = useModals();
     const {requireAcceptance} = useCompliance();
     const dispatch = useDispatch();
@@ -33,14 +37,17 @@ export const SwapButton: FC<Props> = ({inputAsset, outputAsset}) => {
     const swapMessages = useSwapMessagesSelector();
     const swapMessageCount = useSwapMessageCountSelector();
     const swapDisplayData = useSwapDisplayDataSelector();
+    const canSwap = isRouteReady && swapMessages.length > 0;
 
     const handleClick = async () => {
-        if (!requireAcceptance()) {
+        const routeState = store.getState().swapRoutes;
+        if (
+            !canSwap ||
+            routeState.lastRequestId !== undefined ||
+            routeState.bestRouteResponse.data.swapMessages !== swapMessages ||
+            !requireAcceptance()
+        ) {
             return;
-        }
-
-        if (swapMessages.length === 0) {
-            return showErrorToast('Swap route not found. Please try again.');
         }
 
         trackButtonClick('Confirm'); // used old name for analytics
@@ -72,5 +79,5 @@ export const SwapButton: FC<Props> = ({inputAsset, outputAsset}) => {
         }
     };
 
-    return <FormButton text="Swap" onClick={handleClick} />;
+    return <FormButton text="Swap" onClick={handleClick} disabled={!canSwap} />;
 };

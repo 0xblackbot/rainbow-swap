@@ -1,36 +1,43 @@
-import {isDefined} from '@rnw-community/shared';
 import {getQueryId} from 'rainbow-swap-sdk';
 import {FC, useEffect, useMemo} from 'react';
 
 import {MainButtonProps} from './main-button.props';
+import {disableMainButton} from '../../../hooks/use-disable-main-button.hook';
 
-interface MainButtonState {
+interface MainButtonState extends MainButtonProps {
     id: number;
-    text: string;
-    onClick: () => void;
 }
 
 const BUTTONS_STACK: MainButtonState[] = [];
+let releaseActionGuard: (() => void) | undefined;
 
 const updateMainButton = (
-    oldOnClick?: () => void,
-    newText?: string,
-    newOnClick?: () => void
+    previous?: MainButtonState,
+    next?: MainButtonState
 ) => {
-    if (isDefined(oldOnClick)) {
-        window.Telegram.WebApp.MainButton.offClick(oldOnClick);
+    const button = window.Telegram.WebApp.MainButton;
+
+    if (previous?.onClick !== next?.onClick) {
+        if (previous) {
+            button.offClick(previous.onClick);
+        }
+        if (next) {
+            button.onClick(next.onClick);
+        }
+    }
+    if (next && previous?.text !== next.text) {
+        button.setText(next.text);
     }
 
-    if (isDefined(newText)) {
-        window.Telegram.WebApp.MainButton.setText(newText);
-    }
-
-    if (isDefined(newOnClick)) {
-        window.Telegram.WebApp.MainButton.onClick(newOnClick);
+    if (next?.disabled && !releaseActionGuard) {
+        releaseActionGuard = disableMainButton();
+    } else if (!next?.disabled && releaseActionGuard) {
+        releaseActionGuard();
+        releaseActionGuard = undefined;
     }
 };
 
-export const MainButton: FC<MainButtonProps> = ({text, onClick}) => {
+export const MainButton: FC<MainButtonProps> = ({text, onClick, disabled}) => {
     const ID = useMemo(() => getQueryId(), []);
 
     useEffect(() => {
@@ -38,27 +45,19 @@ export const MainButton: FC<MainButtonProps> = ({text, onClick}) => {
             item => item.id === ID
         );
 
-        const isLast =
-            buttonStateIndex === -1 || // new MainButton
-            buttonStateIndex === BUTTONS_STACK.length - 1; // last MainButton update
+        const next = {id: ID, text, onClick, disabled};
+        const topIndex = BUTTONS_STACK.length - 1;
 
-        if (isLast) {
-            updateMainButton(
-                BUTTONS_STACK[BUTTONS_STACK.length - 1]?.onClick,
-                text,
-                onClick
-            );
+        if (buttonStateIndex === -1 || buttonStateIndex === topIndex) {
+            updateMainButton(BUTTONS_STACK[topIndex], next);
         }
 
         if (buttonStateIndex === -1) {
-            // add to stack
-            BUTTONS_STACK.push({id: ID, text, onClick});
+            BUTTONS_STACK.push(next);
         } else {
-            // update stack
-            BUTTONS_STACK[buttonStateIndex].text = text;
-            BUTTONS_STACK[buttonStateIndex].onClick = onClick;
+            BUTTONS_STACK[buttonStateIndex] = next;
         }
-    }, [ID, text, onClick]);
+    }, [ID, text, onClick, disabled]);
 
     useEffect(() => {
         return () => {
@@ -71,13 +70,11 @@ export const MainButton: FC<MainButtonProps> = ({text, onClick}) => {
 
                 if (isLast) {
                     updateMainButton(
-                        BUTTONS_STACK[buttonStateIndex]?.onClick,
-                        BUTTONS_STACK[buttonStateIndex - 1]?.text,
-                        BUTTONS_STACK[buttonStateIndex - 1]?.onClick
+                        BUTTONS_STACK[buttonStateIndex],
+                        BUTTONS_STACK[buttonStateIndex - 1]
                     );
                 }
 
-                // remove from stack
                 BUTTONS_STACK.splice(buttonStateIndex, 1);
             }
         };

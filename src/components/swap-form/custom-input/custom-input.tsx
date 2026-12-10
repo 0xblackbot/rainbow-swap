@@ -4,9 +4,13 @@ import {ChangeEvent, forwardRef, useState} from 'react';
 import {AssetSelector} from './asset-selector/asset-selector';
 import styles from './custom-input.module.css';
 import {useAssetBalanceSelector} from '../../../store/wallet/wallet-selectors';
-import {formatNumber} from '../../../utils/format-number.utils';
+import {
+    formatNumber,
+    formatTokenBalance
+} from '../../../utils/format-number.utils';
 import {getMaxSentAmount} from '../../../utils/get-max-sent-amount.utils';
 import {getClassName} from '../../../utils/style.utils';
+import {truncateSwapAmount} from '../../../utils/swap-link.utils';
 import {Button} from '../../button/button';
 import {Skeleton} from '../../skeleton/skeleton';
 
@@ -15,6 +19,7 @@ interface Props {
     onInputValueChange: (newInputValue: string) => void;
     assetValue: Asset;
     onAssetValueChange: (newAssetValue: Asset) => void;
+    disabled: boolean;
     isError: boolean;
     isLoading: boolean;
     inputAssetUsdAmount: number;
@@ -27,6 +32,7 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
             onInputValueChange,
             assetValue,
             onAssetValueChange,
+            disabled,
             isError,
             isLoading,
             inputAssetUsdAmount
@@ -37,22 +43,12 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
 
         const [isFocused, setIsFocused] = useState(false);
         const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-            let value = e.target.value;
-            value = value.replace(/,/g, '.');
-
-            if (value.charAt(0) === '.' || value.charAt(0) === ',') {
-                value = '0.';
-            }
-            const regex = new RegExp(`^\\d*(\\.\\d{0,9})?$`);
-            if (regex.test(value)) {
-                const [integer, decimal] = value.split('.');
-                if (decimal?.length > assetValue.decimals) {
-                    e.target.value =
-                        integer + '.' + decimal.slice(0, assetValue.decimals);
-                    onInputValueChange(e.target.value);
-                } else {
-                    onInputValueChange(value);
-                }
+            const value = e.target.value.replace(/,/g, '.');
+            if (/^\d*(?:\.\d*)?$/.test(value)) {
+                const amount = value.startsWith('.') ? '0' + value : value;
+                onInputValueChange(
+                    truncateSwapAmount(amount, assetValue.decimals)
+                );
             }
         };
 
@@ -87,18 +83,25 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
 
         return (
             <div className={styles.container}>
-                <p className={styles.container_label}>You send</p>
+                <label
+                    htmlFor="swap-send-amount"
+                    className={styles.container_label}
+                >
+                    You send
+                </label>
                 <div className={styles.input_container}>
                     <div className={styles.input_wrapper}>
-                        {!isFocused && (
+                        {!isFocused && !disabled && (
                             <div
                                 className={styles.input_overlay}
                                 onClick={handleOverlayClick}
                             />
                         )}
                         <input
+                            id="swap-send-amount"
                             type="tel"
                             inputMode="decimal"
+                            disabled={disabled}
                             className={getClassName(
                                 styles.input_field,
                                 isError ? styles.input_field_error : ''
@@ -116,6 +119,7 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                         <AssetSelector
                             value={assetValue}
                             headerTitle="Select input token"
+                            disabled={disabled}
                             onChange={onAssetValueChange}
                         />
                     </Skeleton>
@@ -128,7 +132,7 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                     <Skeleton isLoading={isLoading}>
                         <div className={styles.input_info_balance}>
                             <p>
-                                {formatNumber(parseFloat(balance), 2)}{' '}
+                                {formatTokenBalance(balance)}{' '}
                                 {assetValue.symbol}
                             </p>
                             <Button
@@ -136,6 +140,7 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                                 mode="bezeled"
                                 className={styles.max_button}
                                 onClick={setMaxAssetAmount}
+                                disabled={disabled}
                             >
                                 <span>Max</span>
                             </Button>

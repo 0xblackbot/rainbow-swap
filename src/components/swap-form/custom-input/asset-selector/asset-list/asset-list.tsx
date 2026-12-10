@@ -16,7 +16,7 @@ import {
 import {setAssetsSearchValue} from '../../../../../store/initialized/runtime-actions';
 import {useAssetsSearchValueSelector} from '../../../../../store/initialized/runtime-selectors';
 import {useBalancesRecordSelector} from '../../../../../store/wallet/wallet-selectors';
-import {formatNumber} from '../../../../../utils/format-number.utils';
+import {formatTokenBalance} from '../../../../../utils/format-number.utils';
 import {AssetNoResult} from '../asset-no-result/asset-no-result';
 import styles from '../asset-selector.module.css';
 import {sortAssets} from '../utils/sort-assets.utils';
@@ -49,11 +49,9 @@ export const AssetList: FC<Props> = ({isOpen, onChange}) => {
             isLoading: isAssetsLoading,
             dataArray: sortedAssetsList.map(asset => ({
                 asset,
-                balance:
-                    formatNumber(
-                        parseFloat(balancesRecord[asset.address]),
-                        2
-                    ) ?? '0',
+                balance: formatTokenBalance(
+                    balancesRecord[asset.address] ?? '0'
+                ),
                 onClick: () => onChange(asset)
             }))
         };

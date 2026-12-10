@@ -3,12 +3,10 @@ import {FC, useEffect} from 'react';
 import {MainButton} from './main-button/main-button';
 import {MainButtonProps} from './main-button/main-button.props';
 import {Button} from '../../components/button/button';
-import {useDisableMainButton} from '../../hooks/use-disable-main-button.hook';
 import {useIsMainButtonAvailable} from '../../hooks/use-is-main-button-available.hook';
 
 interface Props extends MainButtonProps {
     containerClassName?: string;
-    disabled?: boolean;
 }
 
 export const FormButton: FC<Props> = ({
@@ -19,8 +17,6 @@ export const FormButton: FC<Props> = ({
 }) => {
     const isMainButtonAvailable = useIsMainButtonAvailable();
 
-    useDisableMainButton(isMainButtonAvailable && disabled);
-
     useEffect(() => {
         if (isMainButtonAvailable) {
             window.Telegram.WebApp.MainButton.show();
@@ -30,7 +26,7 @@ export const FormButton: FC<Props> = ({
     }, [isMainButtonAvailable]);
 
     if (isMainButtonAvailable) {
-        return <MainButton text={text} onClick={onClick} />;
+        return <MainButton text={text} onClick={onClick} disabled={disabled} />;
     }
 
     return (

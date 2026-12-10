@@ -13,11 +13,12 @@ import {Button} from '../../../button/button';
 interface Props {
     value: Asset;
     headerTitle: string;
+    disabled?: boolean;
     onChange: (newValue: Asset) => void;
 }
 
 export const AssetSelector: FC<Props> = memo(
-    ({value, headerTitle, onChange}) => {
+    ({value, headerTitle, disabled, onChange}) => {
         const dispatch = useDispatch();
         const [isOpen, setIsOpen] = useState(false);
 
@@ -41,6 +42,8 @@ export const AssetSelector: FC<Props> = memo(
                     size="m"
                     mode="bezeled"
                     className={styles.selected_asset_button}
+                    aria-label={`${headerTitle}, ${value.symbol}`}
+                    disabled={disabled}
                     onClick={handleOpen}
                 >
                     <img

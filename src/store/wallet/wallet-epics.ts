@@ -39,7 +39,13 @@ const loadBalancesEpic = (action$: Observable<Action>) =>
                         }
                     ),
                     axios.get<TonBalanceArray>(
-                        `https://tonapi.io/v2/accounts/${payload}`
+                        `https://tonapi.io/v2/accounts/${payload}`,
+                        {
+                            parseReviver: (key, value: unknown, context) =>
+                                key === 'balance' && typeof value === 'number'
+                                    ? (context?.source ?? value)
+                                    : value
+                        }
                     )
                 ])
             ).pipe(

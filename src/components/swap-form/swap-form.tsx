@@ -1,5 +1,5 @@
-import {Asset, getQueryId} from 'rainbow-swap-sdk';
-import {useCallback, useEffect, useMemo, useRef} from 'react';
+import {Asset} from 'rainbow-swap-sdk';
+import {useCallback, useMemo, useRef} from 'react';
 
 import {ConnectWalletButton} from './connect-wallet-button/connect-wallet-button';
 import {CustomInput} from './custom-input/custom-input';
@@ -23,7 +23,6 @@ import {useRefreshRoutes} from '../../hooks/use-refresh-routes.hook';
 import {useWalletAddress} from '../../hooks/use-wallet-address.hook';
 import {ContentContainer} from '../../shared/content-container/content-container';
 import {FormButton} from '../../shared/form-button/form-button';
-import {useDispatch} from '../../store';
 import {useIsAssetsInitializedSelector} from '../../store/initialized/runtime-selectors';
 import {useAppStatusSelector} from '../../store/security/security-selectors';
 import {
@@ -32,14 +31,13 @@ import {
     useMaxSplitsSelector,
     useRiskToleranceSelector
 } from '../../store/settings/settings-selectors';
-import {loadSwapRoutesActions} from '../../store/swap-routes/swap-routes-actions';
 import {
     useIsRoutesLoadingSelector,
     useSwapDisplayDataSelector
 } from '../../store/swap-routes/swap-routes-selectors';
-import {toNano} from '../../utils/big-int.utils';
-import {formatNumber} from '../../utils/format-number.utils';
+import {toNano, toPlainDecimal} from '../../utils/big-int.utils';
 import {swapAssets} from '../../utils/swap-assets.utils';
+import {truncateSwapAmount} from '../../utils/swap-link.utils';
 
 export const SwapScreen = () => {
     const walletAddress = useWalletAddress();
@@ -51,7 +49,6 @@ export const SwapScreen = () => {
     const isMainButtonAvailable = useIsMainButtonAvailable();
     const modals = useModals();
 
-    const dispatch = useDispatch();
     const appStatus = useAppStatusSelector();
     const isAssetsInitialized = useIsAssetsInitializedSelector();
     const swapDisplayData = useSwapDisplayDataSelector();
@@ -63,93 +60,71 @@ export const SwapScreen = () => {
 
     const {
         inputAssetAddress,
-        setInputAssetAddress,
         outputAssetAddress,
         setOutputAssetAddress,
         inputAssetAmount,
         setInputAssetAmount,
         inputAsset,
-        outputAsset
+        outputAsset,
+        pairLinkError,
+        isPairLinkLoading,
+        updateSwapForm
     } = useSwapForm();
 
-    const isValidInputAssetAmount = Number(inputAssetAmount) !== 0;
     const shouldReviewCompliance =
         !isComplianceAccepted && (IS_TMA || Boolean(walletAddress));
 
     const nanoInputAssetAmount = useMemo(
-        () =>
-            inputAssetAmount === ''
-                ? '0'
-                : toNano(inputAssetAmount, inputAsset.decimals).toString(),
+        () => toNano(inputAssetAmount, inputAsset.decimals),
         [inputAssetAmount, inputAsset.decimals]
     );
+    const isValidInputAssetAmount = nanoInputAssetAmount > 0n;
 
-    const inputError = useInputError();
+    const inputError = useInputError(nanoInputAssetAmount);
 
     const outputAssetAmount =
         swapDisplayData.outputAssetAmount === 0
             ? ''
-            : swapDisplayData.outputAssetAmount.toString();
+            : toPlainDecimal(swapDisplayData.outputAssetAmount.toString());
 
-    const {handleManualRefresh} = useRefreshRoutes(
-        inputAssetAmount,
-        nanoInputAssetAmount,
+    const {handleManualRefresh, isRouteReady} = useRefreshRoutes(
+        nanoInputAssetAmount.toString(),
         inputAssetAddress,
         outputAssetAddress,
+        walletAddress,
         riskTolerance,
         maxSplits,
         maxSlippage,
         disabledDexGroups
     );
 
-    useEffect(() => {
-        dispatch(
-            loadSwapRoutesActions.submit({
-                inputAssetAmount: nanoInputAssetAmount,
-                inputAssetAddress,
-                outputAssetAddress,
-                senderAddress: walletAddress,
-                riskTolerance,
-                maxSplits,
-                maxSlippage: Number(maxSlippage),
-                disabledDexGroups,
-                requestId: getQueryId().toString()
-            })
-        );
-    }, [
-        walletAddress,
-        inputAssetAddress,
-        outputAssetAddress,
-        nanoInputAssetAmount,
-        riskTolerance,
-        maxSplits,
-        maxSlippage,
-        disabledDexGroups,
-        dispatch
-    ]);
-
     const handleConnectClick = useCallback(() => inputRef.current?.blur(), []);
     const handleToggleAssetsClick = () => {
         trackButtonClick('Toggle Assets');
-        setInputAssetAmount('');
-        setInputAssetAddress(outputAssetAddress);
-        setOutputAssetAddress(inputAssetAddress);
+        updateSwapForm({
+            inputAssetAddress: outputAssetAddress,
+            outputAssetAddress: inputAssetAddress,
+            inputAssetAmount: truncateSwapAmount(
+                inputAssetAmount,
+                outputAsset.decimals
+            )
+        });
         window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
     };
     const handleInputAssetValueChange = (newValue: Asset) => {
         swapAssets(
             newValue.address,
             outputAssetAddress,
-            setInputAssetAddress,
+            address =>
+                updateSwapForm({
+                    inputAssetAddress: address,
+                    inputAssetAmount: truncateSwapAmount(
+                        inputAssetAmount,
+                        newValue.decimals
+                    )
+                }),
             handleToggleAssetsClick
         );
-        if (inputAssetAmount !== '') {
-            const valueAmount = formatNumber(
-                Number(inputAssetAmount),
-                newValue.decimals
-            );
-            setInputAssetAmount(valueAmount);
-        }
     };
     const handleOutputAssetValueChange = (newValue: Asset) => {
         swapAssets(
@@ -173,8 +148,8 @@ export const SwapScreen = () => {
             <ContentContainer>
                 <div className={styles.body_div}>
                     <div className={styles.swapform_header}>
-                        <p className={styles.error_text}>
-                            {!isRoutesLoading && inputError}
+                        <p className={styles.error_text} aria-live="polite">
+                            {pairLinkError ?? (!isRoutesLoading && inputError)}
                         </p>
                         <div className={styles.icons_div}>
                             <PendingSwap />
@@ -202,20 +177,29 @@ export const SwapScreen = () => {
                             onInputValueChange={setInputAssetAmount}
                             assetValue={inputAsset}
                             onAssetValueChange={handleInputAssetValueChange}
+                            disabled={isPairLinkLoading}
                             isError={!!inputError}
-                            isLoading={!isAssetsInitialized}
+                            isLoading={
+                                !isAssetsInitialized || isPairLinkLoading
+                            }
                             inputAssetUsdAmount={
                                 swapDisplayData.inputAssetUsdAmount
                             }
                         />
-                        <ToggleAssetsButton onClick={handleToggleAssetsClick} />
+                        <ToggleAssetsButton
+                            disabled={isPairLinkLoading}
+                            onClick={handleToggleAssetsClick}
+                        />
                     </div>
                     <div className={styles.output_asset_container}>
                         <CustomOutput
                             inputValue={outputAssetAmount}
                             assetValue={outputAsset}
                             onAssetValueChange={handleOutputAssetValueChange}
-                            isLoading={!isAssetsInitialized}
+                            disabled={isPairLinkLoading}
+                            isLoading={
+                                !isAssetsInitialized || isPairLinkLoading
+                            }
                             inputAssetUsdAmount={
                                 swapDisplayData.inputAssetUsdAmount
                             }
@@ -234,6 +218,7 @@ export const SwapScreen = () => {
                             <SwapButton
                                 inputAsset={inputAsset}
                                 outputAsset={outputAsset}
+                                isRouteReady={isRouteReady}
                             />
                         ) : (
                             <FormButton

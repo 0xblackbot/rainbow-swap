@@ -13,31 +13,33 @@ export const swapRoutesReducers = createReducer<SwapRoutesState>(
     builder => {
         builder.addCase(loadSwapRoutesActions.submit, (state, {payload}) => ({
             ...state,
-            bestRouteResponse: createEntity(state.bestRouteResponse.data, true),
-            lastRequestId: payload.requestId
+            bestRouteResponse: createEntity(
+                state.routeRequestKey === payload.routeRequestKey
+                    ? state.bestRouteResponse.data
+                    : emptyBestRouteResponse,
+                true
+            ),
+            lastRequestId: payload.requestId,
+            routeRequestKey: payload.routeRequestKey
         }));
         builder.addCase(
             loadSwapRoutesActions.success,
-            (state, {payload: {requestId, ...payload}}) => ({
-                ...state,
-                bestRouteResponse: createEntity(payload, false),
-                lastRequestId:
-                    state.lastRequestId === requestId
-                        ? undefined
-                        : state.lastRequestId
-            })
+            (state, {payload: {requestId, ...payload}}) => {
+                if (state.lastRequestId === requestId) {
+                    state.bestRouteResponse = createEntity(payload);
+                    state.lastRequestId = undefined;
+                }
+            }
         );
-        builder.addCase(loadSwapRoutesActions.fail, (state, {payload}) => ({
-            ...state,
-            bestRouteResponse: createEntity(
-                emptyBestRouteResponse,
-                false,
-                payload.error
-            ),
-            lastRequestId:
-                state.lastRequestId === payload.requestId
-                    ? undefined
-                    : state.lastRequestId
-        }));
+        builder.addCase(loadSwapRoutesActions.fail, (state, {payload}) => {
+            if (state.lastRequestId === payload.requestId) {
+                state.bestRouteResponse = createEntity(
+                    emptyBestRouteResponse,
+                    false,
+                    payload.error
+                );
+                state.lastRequestId = undefined;
+            }
+        });
     }
 );

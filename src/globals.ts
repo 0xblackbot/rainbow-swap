@@ -2,6 +2,10 @@ import {isNotEmptyString} from '@rnw-community/shared';
 import axios from 'axios';
 
 import {toNano} from './utils/big-int.utils';
+import {
+    decodeTelegramSwapLink,
+    isTelegramSwapLink
+} from './utils/swap-link.utils';
 
 export const BASE_URL = import.meta.env.VITE_BASE_URL ?? '/';
 
@@ -27,10 +31,23 @@ export const GA_MEASUREMENT_ID = isProd ? 'G-BY9LWCELFX' : 'G-GLSCG1EMDB';
 export const INIT_DATA = window.Telegram.WebApp.initData;
 export const IS_TMA = isNotEmptyString(INIT_DATA);
 
+const launchSearch = new URLSearchParams(window.location.search);
+const startParam = IS_TMA
+    ? window.Telegram.WebApp.initDataUnsafe.start_param ||
+      launchSearch.get('tgWebAppStartParam') ||
+      undefined
+    : undefined;
+export const TELEGRAM_SWAP_LINK =
+    startParam && isTelegramSwapLink(startParam)
+        ? decodeTelegramSwapLink(startParam)
+        : undefined;
+
 export const UNSAFE_INIT_DATA = {
     userId: window.Telegram.WebApp.initDataUnsafe.user?.id,
-    refParent: window.Telegram.WebApp.initDataUnsafe.start_param,
-    refWallet: new URLSearchParams(window.location.search).get('r')
+    refParent: isTelegramSwapLink(startParam)
+        ? TELEGRAM_SWAP_LINK?.referral
+        : startParam,
+    refWallet: launchSearch.get('r')
 };
 
 export const WEB_LINK = 'https://rainbow.ag';

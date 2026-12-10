@@ -1,6 +1,6 @@
 export interface TonBalanceArray {
     address: string;
-    balance: string;
+    balance: string | number;
     last_activity: string;
     status: string;
     interfaces: string[];

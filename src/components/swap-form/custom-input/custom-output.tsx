@@ -5,7 +5,10 @@ import {AssetSelector} from './asset-selector/asset-selector';
 import styles from './custom-input.module.css';
 import {useIsRoutesLoadingSelector} from '../../../store/swap-routes/swap-routes-selectors';
 import {useAssetBalanceSelector} from '../../../store/wallet/wallet-selectors';
-import {formatNumber} from '../../../utils/format-number.utils';
+import {
+    formatNumber,
+    formatTokenBalance
+} from '../../../utils/format-number.utils';
 import {calcPercentDiff, formatPercentDiff} from '../../../utils/percent.utils';
 import {getClassName} from '../../../utils/style.utils';
 import {Skeleton} from '../../skeleton/skeleton';
@@ -14,6 +17,7 @@ interface Props {
     inputValue: string;
     assetValue: Asset;
     onAssetValueChange: (newAssetValue: Asset) => void;
+    disabled: boolean;
     isLoading: boolean;
     inputAssetUsdAmount: number;
     outputAssetUsdAmount: number;
@@ -24,6 +28,7 @@ export const CustomOutput: FC<Props> = memo(
         inputValue,
         assetValue,
         onAssetValueChange,
+        disabled,
         isLoading,
         inputAssetUsdAmount,
         outputAssetUsdAmount
@@ -58,6 +63,7 @@ export const CustomOutput: FC<Props> = memo(
                         <AssetSelector
                             value={assetValue}
                             headerTitle="Select output token"
+                            disabled={disabled}
                             onChange={onAssetValueChange}
                         />
                     </Skeleton>
@@ -79,7 +85,7 @@ export const CustomOutput: FC<Props> = memo(
                     <Skeleton isLoading={isLoading}>
                         <div className={styles.input_info_balance}>
                             <p>
-                                {formatNumber(parseFloat(balance), 2)}{' '}
+                                {formatTokenBalance(balance)}{' '}
                                 {assetValue.symbol}
                             </p>
                         </div>

@@ -14,11 +14,12 @@
     margin-bottom: var(--2-step);
 }
 
-.swapform_header{
+.swapform_header {
     display: flex;
-    height: 29px;
+    min-height: 29px;
     justify-content: space-between;
     align-items: center;
+    gap: var(--half-step);
     margin-bottom: var(--2-step);
     font-size: 22px;
     padding: 0 var(--2-step);
@@ -29,8 +30,9 @@
     color: var(--error-color);
 }
 
-.icons_div{
+.icons_div {
     display: flex;
+    flex-shrink: 0;
     justify-content: space-between;
     align-items: center;
     gap: var(--step);

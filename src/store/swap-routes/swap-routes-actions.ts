@@ -14,6 +14,7 @@ export const loadSwapRoutesActions = createActions<
         maxSplits: number;
         maxSlippage: number;
         disabledDexGroups: DexGroupIdEnum[];
+        routeRequestKey: string;
     } & PayloadWithRequest,
     BestRouteResponse & PayloadWithRequest,
     {error: string} & PayloadWithRequest

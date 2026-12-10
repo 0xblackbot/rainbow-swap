@@ -1,80 +1,188 @@
-import {isDefined} from '@rnw-community/shared';
-import {Asset} from 'rainbow-swap-sdk';
-import {Dispatch, SetStateAction, useEffect, useState} from 'react';
-import {useNavigate, useParams} from 'react-router';
+import {useEffect, useState} from 'react';
+import {useLocation, useNavigate, useParams} from 'react-router';
 
-import {useDispatch} from '../store';
-import {useAssetsRecordSelector} from '../store/assets/assets-selectors';
+import {TELEGRAM_SWAP_LINK, TON, USDT} from '../globals';
+import {useDispatch, useSelector} from '../store';
+import {
+    useAssetSelector,
+    useAssetsRecordSelector
+} from '../store/assets/assets-selectors';
 import {assetsInitializedAction} from '../store/initialized/runtime-actions';
 import {useIsAssetsInitializedSelector} from '../store/initialized/runtime-selectors';
 import {findAssetBySlug} from '../utils/asset.utils';
+import {
+    readSwapLinkAmount,
+    updateSwapAmountSearch
+} from '../utils/swap-link.utils';
 
-export const useSyncSwapFormWithRouter = (
-    inputAsset: Asset,
-    outputAsset: Asset,
-    setInputAssetAddress: Dispatch<SetStateAction<string>>,
-    setOutputAssetAddress: Dispatch<SetStateAction<string>>
-) => {
-    const [isSynced, setIsSynced] = useState(false);
+interface SwapFormState {
+    inputAssetAddress: string;
+    outputAssetAddress: string;
+    inputAssetAmount: string;
+    linkStatus: 'pending' | 'ready' | 'missing';
+}
 
+export const useRequestedSwapPair = () => {
+    const {inputAssetSlug, outputAssetSlug} = useParams();
+    const launch =
+        inputAssetSlug === undefined ? TELEGRAM_SWAP_LINK : undefined;
+
+    return {
+        inputAssetSlug: inputAssetSlug ?? launch?.input,
+        outputAssetSlug: outputAssetSlug ?? launch?.output,
+        launchAmount: launch?.amount
+    };
+};
+
+export const useSyncSwapFormWithRouter = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const params = useParams();
+    const {pathname, state} = useLocation();
+    const requestedPair = useRequestedSwapPair();
+    const [initialLink] = useState(() => ({
+        ...requestedPair,
+        amount:
+            new URLSearchParams(window.location.search).get('amount') ??
+            requestedPair.launchAmount
+    }));
+    const hasRequestedPair = initialLink.inputAssetSlug !== undefined;
 
+    const [form, setForm] = useState<SwapFormState>({
+        inputAssetAddress: TON,
+        outputAssetAddress: USDT,
+        inputAssetAmount: '',
+        linkStatus: hasRequestedPair ? 'pending' : 'ready'
+    });
+
+    const {
+        inputAssetAddress,
+        outputAssetAddress,
+        inputAssetAmount,
+        linkStatus
+    } = form;
+    const inputAsset = useAssetSelector(inputAssetAddress);
+    const outputAsset = useAssetSelector(outputAssetAddress);
     const assetsRecord = useAssetsRecordSelector();
     const isAssetsInitialized = useIsAssetsInitializedSelector();
+    const assetsLoadError = useSelector(({assets}) => assets.list.error);
+    const isPairLinkLoading = linkStatus === 'pending' && !assetsLoadError;
 
     useEffect(() => {
-        if (isSynced === false) {
-            // skip Arbitrage mode
-            if (params.inputAssetSlug === params.outputAssetSlug) {
-                // eslint-disable-next-line react-hooks/set-state-in-effect
-                setIsSynced(true);
+        if (linkStatus !== 'pending') {
+            return;
+        }
 
+        const linkedInput = findAssetBySlug(
+            initialLink.inputAssetSlug,
+            assetsRecord
+        );
+        const linkedOutput = findAssetBySlug(
+            initialLink.outputAssetSlug,
+            assetsRecord
+        );
+        if (linkedInput && linkedOutput) {
+            if (linkedInput.address === linkedOutput.address) {
+                // eslint-disable-next-line react-hooks/set-state-in-effect
+                setForm(current => ({...current, linkStatus: 'missing'}));
                 return;
             }
 
-            const inputAsset = findAssetBySlug(
-                params.inputAssetSlug,
-                assetsRecord
-            );
-            const outputAsset = findAssetBySlug(
-                params.outputAssetSlug,
-                assetsRecord
-            );
-
-            if (isDefined(inputAsset) && isDefined(outputAsset)) {
-                setIsSynced(true);
-
-                // remove skeleton from AssetsSelector
+            setForm({
+                inputAssetAddress: linkedInput.address,
+                outputAssetAddress: linkedOutput.address,
+                inputAssetAmount: readSwapLinkAmount(
+                    initialLink.amount,
+                    linkedInput.decimals
+                ),
+                linkStatus: 'ready'
+            });
+            if (!isAssetsInitialized) {
                 dispatch(assetsInitializedAction());
-
-                setInputAssetAddress(inputAsset.address);
-                setOutputAssetAddress(outputAsset.address);
-            } else {
-                if (isAssetsInitialized) {
-                    setIsSynced(true);
-
-                    return;
-                }
             }
+        } else if (isAssetsInitialized && !assetsLoadError) {
+            setForm(current => ({...current, linkStatus: 'missing'}));
         }
     }, [
-        isSynced,
+        assetsLoadError,
         assetsRecord,
+        dispatch,
+        initialLink,
         isAssetsInitialized,
-        params.inputAssetSlug,
-        params.outputAssetSlug,
-        setInputAssetAddress,
-        setOutputAssetAddress,
-        dispatch
+        linkStatus
     ]);
 
     useEffect(() => {
-        if (isSynced === true) {
-            navigate(`/${inputAsset.slug}/${outputAsset.slug}`, {
-                replace: true
-            });
+        if (linkStatus !== 'ready') {
+            return;
         }
-    }, [isSynced, navigate, inputAsset.slug, outputAsset.slug]);
+
+        const {pathname: browserPath, search, hash} = window.location;
+        const swapPath = `/${inputAsset.slug}/${outputAsset.slug}`;
+        const swapSearch = updateSwapAmountSearch(search, inputAssetAmount);
+        if (swapPath !== pathname) {
+            void navigate(
+                {pathname: swapPath, search: swapSearch, hash},
+                {replace: true, preventScrollReset: true, state}
+            );
+        } else if (swapSearch !== search) {
+            // Amount edits do not change the route or its router history state.
+            window.history.replaceState(
+                window.history.state,
+                '',
+                browserPath + swapSearch + hash
+            );
+        }
+    }, [
+        inputAsset.slug,
+        inputAssetAmount,
+        linkStatus,
+        navigate,
+        outputAsset.slug,
+        pathname,
+        state
+    ]);
+
+    const updateSwapForm = (
+        changes: Partial<Omit<SwapFormState, 'linkStatus'>>
+    ) => {
+        if (isPairLinkLoading) {
+            return;
+        }
+
+        setForm(current => {
+            const next: SwapFormState = {
+                ...current,
+                ...changes,
+                linkStatus: 'ready'
+            };
+            return current.linkStatus === next.linkStatus &&
+                current.inputAssetAddress === next.inputAssetAddress &&
+                current.outputAssetAddress === next.outputAssetAddress &&
+                current.inputAssetAmount === next.inputAssetAmount
+                ? current
+                : next;
+        });
+    };
+
+    return {
+        inputAsset,
+        outputAsset,
+        inputAssetAddress,
+        outputAssetAddress,
+        inputAssetAmount,
+        isPairLinkLoading,
+        updateSwapForm,
+        pairLinkError:
+            linkStatus === 'missing'
+                ? 'Pair not found'
+                : linkStatus === 'pending' && assetsLoadError
+                  ? 'Could not load the tokens for this link.'
+                  : undefined,
+        setInputAssetAddress: (address: string) =>
+            updateSwapForm({inputAssetAddress: address}),
+        setOutputAssetAddress: (address: string) =>
+            updateSwapForm({outputAssetAddress: address}),
+        setInputAssetAmount: (amount: string) =>
+            updateSwapForm({inputAssetAmount: amount})
+    };
 };

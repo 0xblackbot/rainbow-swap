@@ -1,5 +1,4 @@
-import {fromNano} from './big-int.utils';
-import {formatNumber} from './format-number.utils';
+import {fromNano, toNano} from './big-int.utils';
 import {
     GAS_AMOUNT,
     JETTON_TRANSFER_GAS_AMOUNT,
@@ -7,21 +6,15 @@ import {
     TON_DECIMALS
 } from '../globals';
 
-const MAX_BATCH_SIZE = 4;
+const MAX_BATCH_SIZE = 4n;
+const TON_GAS_RESERVE =
+    (GAS_AMOUNT + 3n * JETTON_TRANSFER_GAS_AMOUNT) * MAX_BATCH_SIZE;
 
 export const getMaxSentAmount = (balance: string, address: string) => {
-    if (address === TON) {
-        const gasAmount = GAS_AMOUNT;
-        const jettonGasAmount = 3n * JETTON_TRANSFER_GAS_AMOUNT;
-        const totalGasAmount = gasAmount + jettonGasAmount;
-
-        const tonBalanceWithFee =
-            parseFloat(balance) -
-            parseFloat(fromNano(totalGasAmount, TON_DECIMALS)) * MAX_BATCH_SIZE;
-
-        const tonBalance = Math.max(tonBalanceWithFee, 0);
-        return formatNumber(tonBalance, TON_DECIMALS);
+    if (address !== TON) {
+        return balance;
     }
 
-    return balance;
+    const available = toNano(balance, TON_DECIMALS) - TON_GAS_RESERVE;
+    return fromNano(available > 0n ? available : 0n, TON_DECIMALS);
 };

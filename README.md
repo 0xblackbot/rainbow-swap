@@ -9,6 +9,8 @@ An open source repository for the Rainbow Swap frontend interface and smart cont
 - TMA: [@rainbow_swap_bot](https://t.me/rainbow_swap_bot)
 - Web: [rainbow.ag](https://rainbow.ag)
 
+[Swap links and amount prefill](docs/swap-links.md)
+
 ### Socials / Contact
 
 - Telegram Channel: [@rainbow_swap](https://t.me/rainbow_swap)

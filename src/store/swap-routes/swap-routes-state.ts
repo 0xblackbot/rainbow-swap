@@ -7,6 +7,7 @@ import {createEntity} from '../utils/create-entity';
 export interface SwapRoutesState {
     bestRouteResponse: LoadableEntityState<BestRouteResponse>;
     lastRequestId?: string;
+    routeRequestKey?: string;
 }
 
 export const emptyBestRouteResponse: BestRouteResponse = {

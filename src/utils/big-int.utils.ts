@@ -38,5 +38,34 @@ export const toNano = (src: string, decimals: number) => {
     return r;
 };
 
-export const fromNano = (value: bigint, decimals: number) =>
-    String(Number(value) / 10 ** decimals);
+export const fromNano = (value: bigint, decimals: number) => {
+    if (decimals === 0) {
+        return value.toString();
+    }
+
+    const sign = value < 0n ? '-' : '';
+    const digits = (value < 0n ? -value : value)
+        .toString()
+        .padStart(decimals + 1, '0');
+    const whole = digits.slice(0, -decimals);
+    const fraction = digits.slice(-decimals).replace(/0+$/, '');
+    return fraction ? `${sign}${whole}.${fraction}` : sign + whole;
+};
+
+export const toPlainDecimal = (value: string) => {
+    const match = /^(-?)(\d+)(?:\.(\d+))?e([+-]?\d{1,3})$/i.exec(value);
+    if (!match) {
+        return value;
+    }
+
+    const [, sign, whole, fraction = '', exponent] = match;
+    const digits = whole + fraction;
+    const point = whole.length + Number(exponent);
+    if (point <= 0) {
+        return `${sign}0.${'0'.repeat(-point)}${digits}`;
+    }
+    if (point >= digits.length) {
+        return sign + digits.padEnd(point, '0');
+    }
+    return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
+};
