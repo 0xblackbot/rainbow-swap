@@ -7,15 +7,22 @@
     color: var(--hint-color);
 }
 
-.container {
+.container,
+.token_button {
     display: flex;
     gap: var(--2-step);
-    cursor: pointer;
     align-items: center;
     padding: var(--step) var(--2-step);
 }
 
-.container:hover {
+.token_button {
+    width: 100%;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.token_button:hover {
     background-color: var(--secondary-bg-color);
 }
 

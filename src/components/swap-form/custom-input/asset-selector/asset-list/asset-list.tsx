@@ -96,7 +96,10 @@ export const AssetList: FC<Props> = ({isOpen, onChange}) => {
 
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) =>
         dispatch(setAssetsSearchValue(event.target.value));
-    const handleInputClear = () => dispatch(setAssetsSearchValue(''));
+    const handleInputClear = () => {
+        dispatch(setAssetsSearchValue(''));
+        inputRef.current?.focus();
+    };
 
     return (
         <>
@@ -104,6 +107,7 @@ export const AssetList: FC<Props> = ({isOpen, onChange}) => {
                 <input
                     ref={inputRef}
                     className={styles.modalInput}
+                    aria-label="Search tokens"
                     placeholder="Search tokens"
                     value={searchValue}
                     onChange={handleInputChange}
@@ -114,12 +118,14 @@ export const AssetList: FC<Props> = ({isOpen, onChange}) => {
                     height="18px"
                 />
                 {searchValue && (
-                    <XCircledIcon
+                    <button
+                        type="button"
                         className={styles.xcircleIcon}
-                        width="20px"
-                        height="20px"
+                        aria-label="Clear token search"
                         onClick={handleInputClear}
-                    />
+                    >
+                        <XCircledIcon width="20px" height="20px" />
+                    </button>
                 )}
             </div>
             <div ref={divHeight.ref} className={styles.assets_list}>

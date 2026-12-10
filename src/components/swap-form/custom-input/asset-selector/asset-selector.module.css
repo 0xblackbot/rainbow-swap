@@ -46,6 +46,8 @@
 
 .xcircleIcon {
     position: absolute;
+    display: flex;
+    background: transparent;
     cursor: pointer;
     right: var(--step);
     top: 50%;

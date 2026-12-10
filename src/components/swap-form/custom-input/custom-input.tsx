@@ -1,5 +1,5 @@
 import {Asset} from 'rainbow-swap-sdk';
-import {ChangeEvent, forwardRef, useState} from 'react';
+import {ChangeEvent, forwardRef} from 'react';
 
 import {AssetSelector} from './asset-selector/asset-selector';
 import styles from './custom-input.module.css';
@@ -41,7 +41,6 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
     ) => {
         const balance = useAssetBalanceSelector(assetValue.address);
 
-        const [isFocused, setIsFocused] = useState(false);
         const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
             const value = e.target.value.replace(/,/g, '.');
             if (/^\d*(?:\.\d*)?$/.test(value)) {
@@ -61,26 +60,6 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
             onInputValueChange(checkedBalance);
         };
 
-        const handleOverlayClick = () => {
-            if (
-                ref &&
-                typeof ref !== 'function' &&
-                document.activeElement !== ref.current
-            ) {
-                (
-                    ref as React.RefObject<HTMLInputElement | null>
-                ).current?.focus();
-            }
-        };
-
-        const handleFocus = () => {
-            setIsFocused(true);
-        };
-
-        const handleBlur = () => {
-            setIsFocused(false);
-        };
-
         return (
             <div className={styles.container}>
                 <label
@@ -91,12 +70,6 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                 </label>
                 <div className={styles.input_container}>
                     <div className={styles.input_wrapper}>
-                        {!isFocused && !disabled && (
-                            <div
-                                className={styles.input_overlay}
-                                onClick={handleOverlayClick}
-                            />
-                        )}
                         <input
                             id="swap-send-amount"
                             type="tel"
@@ -111,8 +84,6 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                             placeholder="0"
                             required={true}
                             ref={ref}
-                            onFocus={handleFocus}
-                            onBlur={handleBlur}
                         />
                     </div>
                     <Skeleton isLoading={isLoading}>

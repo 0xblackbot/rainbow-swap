@@ -74,8 +74,12 @@ export const SwapDetails: FC<Props> = ({
                                 routesLength={swapDisplayData.routes.length}
                             />
                         </Skeleton>
-                        <div
+                        <button
+                            type="button"
                             className={styles.toggle_button}
+                            aria-label="Route details"
+                            aria-expanded={isOpen}
+                            aria-controls="swap-route-details"
                             onClick={toggleAccordion}
                         >
                             <ChevronDownIcon
@@ -84,10 +88,12 @@ export const SwapDetails: FC<Props> = ({
                                     isOpen ? styles.chevron_open : ''
                                 )}
                             />
-                        </div>
+                        </button>
                     </div>
 
                     <div
+                        id="swap-route-details"
+                        inert={!isOpen}
                         className={getClassName(
                             styles.info_container,
                             isOpen ? styles.info_container_open : ''
