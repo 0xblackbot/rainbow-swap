@@ -11,6 +11,6 @@ export const LottieWithSuspense: FC<LottieProps> = ({
     className
 }) => (
     <Suspense fallback={<Skeleton isLoading={true} className={className} />}>
-        <Lottie src={src} speed={speed} className={className} />
+        <Lottie key={src} src={src} speed={speed} className={className} />
     </Suspense>
 );

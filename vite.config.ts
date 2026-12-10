@@ -1,11 +1,37 @@
 import react from '@vitejs/plugin-react';
+import {Buffer} from 'node:buffer';
 import {visualizer} from 'rollup-plugin-visualizer';
 import {defineConfig} from 'vite';
+import type {Plugin} from 'vite';
 import mkcert from 'vite-plugin-mkcert';
 import Terminal from 'vite-plugin-terminal';
 
 const matchesNodeModule = (id: string, packages: string[]) =>
     packages.some(packageName => id.includes(`/node_modules/${packageName}/`));
+
+const tonConnectAssets: Plugin = {
+    name: 'tonconnect-assets',
+    apply: 'build',
+    transform(code, id) {
+        if (!id.endsWith('/node_modules/@tonconnect/ui/lib/index.mjs')) {
+            return;
+        }
+
+        // Let the browser fetch wallet modal fonts and artwork when used.
+        return code.replace(
+            /(["'])data:(font\/woff2|image\/webp);base64,([A-Za-z0-9+/]+={0,2})\1/g,
+            (_literal, _quote: string, mime: string, data: string) => {
+                const extension = mime === 'font/woff2' ? 'woff2' : 'webp';
+                const reference = this.emitFile({
+                    type: 'asset',
+                    name: `tonconnect-ui.${extension}`,
+                    source: Buffer.from(data, 'base64')
+                });
+                return `import.meta.ROLLDOWN_FILE_URL_${reference}`;
+            }
+        );
+    }
+};
 
 // https://vitejs.dev/config/
 export default defineConfig(({mode}) => {
@@ -22,6 +48,7 @@ export default defineConfig(({mode}) => {
         },
         plugins: [
             react(),
+            tonConnectAssets,
             ...(isDev ? [mkcert({force: true}), Terminal()] : []),
             ...(shouldAnalyze ? [visualizer({open: true})] : [])
         ],
