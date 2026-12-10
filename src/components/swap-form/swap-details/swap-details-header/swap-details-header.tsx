@@ -3,6 +3,7 @@ import {FC} from 'react';
 import styles from './swap-details-header.module.css';
 import {SwapDetailsHeaderProps} from './swap-details-header.props';
 import {TooltipIcon} from '../../../../shared/tooltip/tooltip-icon';
+import {useHasSwapRouteErrorSelector} from '../../../../store/swap-routes/swap-routes-selectors';
 import {useExchangeRate} from '../../hooks/use-exchange-rate.hook';
 
 const NO_ROUTES = 'No routes available';
@@ -14,14 +15,19 @@ export const SwapDetailsHeader: FC<SwapDetailsHeaderProps> = ({
     isRoutePending
 }) => {
     const exchangeRate = useExchangeRate(inputAsset, outputAsset);
+    const hasRouteError = useHasSwapRouteErrorSelector();
 
     if (routesLength === 0) {
+        const message = hasRouteError
+            ? 'Couldn’t load routes. Try again.'
+            : NO_ROUTES;
+
         return (
             <p
                 className={styles.error_text}
                 data-placeholder={isRoutePending ? NO_ROUTES : undefined}
             >
-                {isRoutePending ? null : NO_ROUTES}
+                {isRoutePending ? null : message}
             </p>
         );
     }
