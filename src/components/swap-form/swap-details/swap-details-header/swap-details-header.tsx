@@ -5,15 +5,25 @@ import {SwapDetailsHeaderProps} from './swap-details-header.props';
 import {TooltipIcon} from '../../../../shared/tooltip/tooltip-icon';
 import {useExchangeRate} from '../../hooks/use-exchange-rate.hook';
 
+const NO_ROUTES = 'No routes available';
+
 export const SwapDetailsHeader: FC<SwapDetailsHeaderProps> = ({
     inputAsset,
     outputAsset,
-    routesLength
+    routesLength,
+    isRoutePending
 }) => {
     const exchangeRate = useExchangeRate(inputAsset, outputAsset);
 
     if (routesLength === 0) {
-        return <p className={styles.error_text}>No routes available</p>;
+        return (
+            <p
+                className={styles.error_text}
+                data-placeholder={isRoutePending ? NO_ROUTES : undefined}
+            >
+                {isRoutePending ? null : NO_ROUTES}
+            </p>
+        );
     }
 
     if (inputAsset.address === outputAsset.address) {

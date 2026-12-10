@@ -20,6 +20,7 @@ interface Props extends Omit<SwapDetailsHeaderProps, 'routesLength'> {
 
 export const SwapDetails: FC<Props> = ({
     isValidInputAssetAmount,
+    isRoutePending,
     inputAsset,
     outputAsset
 }) => {
@@ -64,14 +65,24 @@ export const SwapDetails: FC<Props> = ({
 
     return (
         <div className={styles.container}>
+            <span className={styles.route_status} role="status">
+                {isRoutePending ? 'Finding route…' : null}
+            </span>
             {isValidInputAssetAmount && (
                 <>
-                    <div className={styles.header_container}>
-                        <Skeleton isLoading={isRoutesLoading}>
+                    <div
+                        className={styles.header_container}
+                        aria-busy={isRoutePending}
+                    >
+                        <Skeleton
+                            isLoading={isRoutesLoading}
+                            inert={isRoutePending}
+                        >
                             <SwapDetailsHeader
                                 inputAsset={inputAsset}
                                 outputAsset={outputAsset}
                                 routesLength={swapDisplayData.routes.length}
+                                isRoutePending={isRoutePending}
                             />
                         </Skeleton>
                         <button
@@ -94,6 +105,8 @@ export const SwapDetails: FC<Props> = ({
                     <div
                         id="swap-route-details"
                         inert={!isOpen}
+                        aria-hidden={!isOpen}
+                        aria-busy={isRoutePending}
                         className={getClassName(
                             styles.info_container,
                             isOpen ? styles.info_container_open : ''
@@ -102,7 +115,10 @@ export const SwapDetails: FC<Props> = ({
                         <div className={styles.info_container_ident} />
                         <div className={styles.row}>
                             <p>Max slippage</p>
-                            <Skeleton isLoading={isRoutesLoading}>
+                            <Skeleton
+                                isLoading={isRoutesLoading}
+                                inert={isRoutePending}
+                            >
                                 <p>{data.maxSlippage}</p>
                             </Skeleton>
                         </div>
@@ -113,26 +129,38 @@ export const SwapDetails: FC<Props> = ({
                                     text={data.receiveAtLeastTooltipText}
                                 />
                             </div>
-                            <Skeleton isLoading={isRoutesLoading}>
+                            <Skeleton
+                                isLoading={isRoutesLoading}
+                                inert={isRoutePending}
+                            >
                                 <p>{data.receiveAtLeast}</p>
                             </Skeleton>
                         </div>
                         <div className={styles.row}>
                             <p>Gas Fee</p>
-                            <Skeleton isLoading={isRoutesLoading}>
+                            <Skeleton
+                                isLoading={isRoutesLoading}
+                                inert={isRoutePending}
+                            >
                                 <p>{data.gasFee}</p>
                             </Skeleton>
                         </div>
                         <div className={styles.row}>
                             <p>Routing Fee</p>
-                            <Skeleton isLoading={isRoutesLoading}>
+                            <Skeleton
+                                isLoading={isRoutesLoading}
+                                inert={isRoutePending}
+                            >
                                 <p>{data.routingFee}</p>
                             </Skeleton>
                         </div>
                         <div className={styles.row}>
                             <p>Swap route</p>
                         </div>
-                        <div className={styles.routes_container}>
+                        <div
+                            className={styles.routes_container}
+                            aria-hidden={isRoutePending}
+                        >
                             {swapDisplayData.routes.map((route, index) => (
                                 <RouteInfo
                                     key={`route-${index}`}

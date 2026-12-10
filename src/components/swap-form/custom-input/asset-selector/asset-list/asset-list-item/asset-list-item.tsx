@@ -4,7 +4,7 @@ import {RowComponentProps} from 'react-window';
 import styles from './asset-list-item.module.css';
 import {AssetListItemProps} from './asset-list-item.props';
 import {AlertIcon} from '../../../../../../assets/icons/AlertIcon/AlertIcon';
-import {TON} from '../../../../../../globals';
+import {describeAssetIdentity} from '../../../../../../utils/asset.utils';
 import {formatNumber} from '../../../../../../utils/format-number.utils';
 import {Skeleton} from '../../../../../skeleton/skeleton';
 
@@ -59,14 +59,6 @@ export const AssetListItem = ({
     const item = dataArray[index];
 
     const usdAmount = parseFloat(item.balance) * item.asset.usdExchangeRate;
-    const identity =
-        item.asset.address === TON
-            ? 'Native asset on TON.'
-            : `TON jetton master address ${item.asset.address}.`;
-    const verification =
-        item.asset.verification === 'whitelist'
-            ? 'Allowlisted.'
-            : 'Unverified.';
 
     return (
         <div style={style} {...ariaAttributes}>
@@ -110,7 +102,7 @@ export const AssetListItem = ({
                 </span>
             </button>
             <span id={descriptionId} hidden>
-                {`${identity} ${verification} Balance ${item.balance} ${item.asset.symbol}.`}
+                {`${describeAssetIdentity(item.asset)} Balance ${item.balance} ${item.asset.symbol}.`}
             </span>
         </div>
     );

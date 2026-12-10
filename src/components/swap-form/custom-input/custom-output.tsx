@@ -15,6 +15,7 @@ import {Skeleton} from '../../skeleton/skeleton';
 
 interface Props {
     inputValue: string;
+    isRoutePending: boolean;
     assetValue: Asset;
     onAssetValueChange: (newAssetValue: Asset) => void;
     disabled: boolean;
@@ -26,6 +27,7 @@ interface Props {
 export const CustomOutput: FC<Props> = memo(
     ({
         inputValue,
+        isRoutePending,
         assetValue,
         onAssetValueChange,
         disabled,
@@ -51,6 +53,7 @@ export const CustomOutput: FC<Props> = memo(
                         )}
                     >
                         <span
+                            aria-hidden={isRoutePending}
                             className={getClassName(
                                 styles.span_field,
                                 isRoutesLoading ? styles.span_pulsing : ''

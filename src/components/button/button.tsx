@@ -4,6 +4,7 @@ import {
     ElementType,
     FC,
     PropsWithChildren,
+    Ref,
     useMemo
 } from 'react';
 
@@ -19,6 +20,7 @@ interface Props
     stretched?: boolean;
     className?: string;
     Component?: ElementType;
+    ref?: Ref<HTMLButtonElement>;
     onClick?: EmptyFn;
 }
 

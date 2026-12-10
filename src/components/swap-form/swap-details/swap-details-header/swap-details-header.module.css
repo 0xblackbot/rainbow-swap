@@ -3,6 +3,11 @@
     color: var(--error-color);
 }
 
+.error_text[data-placeholder]::before {
+    content: attr(data-placeholder);
+    visibility: hidden;
+}
+
 .attention_container {
     display: flex;
     align-items: center;

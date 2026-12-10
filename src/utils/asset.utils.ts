@@ -23,6 +23,17 @@ export const getAsset = (address: string, assetsRecord: AssetsRecord): Asset =>
         ? assetsRecord[address]
         : {...EMPTY_ASSET, address};
 
+export const describeAssetIdentity = ({address, verification}: Asset) => {
+    const identity =
+        address === TON
+            ? 'Native asset on TON.'
+            : `TON jetton master address ${address}.`;
+    const status =
+        verification === 'whitelist' ? 'Allowlisted.' : 'Unverified.';
+
+    return `${identity} ${status}`;
+};
+
 export const findAssetBySlug = (
     slug: string | undefined,
     assetsRecord: AssetsRecord

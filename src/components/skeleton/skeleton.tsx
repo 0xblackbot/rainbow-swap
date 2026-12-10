@@ -6,10 +6,18 @@ import {getClassName} from '../../utils/style.utils';
 interface Props extends PropsWithChildren {
     isLoading: boolean;
     className?: string;
+    inert?: boolean;
 }
 
-export const Skeleton: FC<Props> = ({isLoading, className, children}) => (
+export const Skeleton: FC<Props> = ({
+    isLoading,
+    className,
+    inert,
+    children
+}) => (
     <div
+        inert={inert}
+        aria-hidden={inert || undefined}
         className={getClassName(
             className ?? '',
             isLoading ? styles.skeleton_loading : ''

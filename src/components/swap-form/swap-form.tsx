@@ -97,6 +97,7 @@ export const SwapScreen = () => {
         maxSlippage,
         disabledDexGroups
     );
+    const isRoutePending = isValidInputAssetAmount && !isRouteReady;
 
     const handleConnectClick = useCallback(() => inputRef.current?.blur(), []);
     const handleToggleAssetsClick = () => {
@@ -194,6 +195,7 @@ export const SwapScreen = () => {
                     <div className={styles.output_asset_container}>
                         <CustomOutput
                             inputValue={outputAssetAmount}
+                            isRoutePending={isRoutePending}
                             assetValue={outputAsset}
                             onAssetValueChange={handleOutputAssetValueChange}
                             disabled={isPairLinkLoading}
@@ -235,6 +237,7 @@ export const SwapScreen = () => {
 
                     <SwapDetails
                         isValidInputAssetAmount={isValidInputAssetAmount}
+                        isRoutePending={isRoutePending}
                         inputAsset={inputAsset}
                         outputAsset={outputAsset}
                     />

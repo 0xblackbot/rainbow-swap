@@ -16,6 +16,21 @@
         visibility 0.4s ease-in-out;
 }
 
+dialog.modal_backdrop {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    overflow: visible;
+}
+
+dialog.modal_backdrop::backdrop {
+    background: transparent;
+}
+
 .header_button {
     display: flex;
     justify-content: center;
@@ -32,6 +47,10 @@
 .modal_backdrop.open {
     opacity: 1;
     visibility: visible;
+}
+
+dialog.modal_backdrop.open {
+    transition-property: opacity;
 }
 
 .modal_content {
