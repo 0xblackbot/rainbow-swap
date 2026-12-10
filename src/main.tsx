@@ -10,6 +10,7 @@ import {GA_MEASUREMENT_ID, IS_TMA, isProd, UNSAFE_INIT_DATA} from './globals';
 import {TELEGRAM_ANALYTICS_APP_NAME, TELEGRAM_ANALYTICS_TOKEN} from './secrets';
 import {persistor, store} from './store';
 import TonConnectUIProvider from './tonconnect/TonConnectUIProvider';
+import {registerSwapQuoteTool} from './webmcp/swap-quote.tool';
 
 import 'react-toastify/dist/ReactToastify.css';
 import './ReactToastify.css';
@@ -30,6 +31,8 @@ if (IS_TMA) {
         token: TELEGRAM_ANALYTICS_TOKEN,
         appName: TELEGRAM_ANALYTICS_APP_NAME
     });
+} else {
+    void registerSwapQuoteTool();
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

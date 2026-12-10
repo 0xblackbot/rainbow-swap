@@ -1,11 +1,12 @@
 import {getAssetsList} from 'rainbow-swap-sdk';
 import {combineEpics, Epic} from 'redux-observable';
-import {concatMap, debounceTime, from, of, switchMap} from 'rxjs';
+import {concatMap, debounceTime, of, switchMap} from 'rxjs';
 import {Action} from 'ts-action';
 import {ofType, toPayload} from 'ts-action-operators';
 
 import {loadAssetsListActions} from './assets-actions';
 import {DEBOUNCE_DUE_TIME} from '../../globals';
+import {fromAbortableRequest} from '../../utils/abortable-request.utils';
 import {sentryCatchError} from '../../utils/sentry.utils';
 import {assetsInitializedAction} from '../initialized/runtime-actions';
 
@@ -15,7 +16,9 @@ const loadAssetsListEpic: Epic<Action> = action$ =>
         toPayload(),
         debounceTime(DEBOUNCE_DUE_TIME),
         switchMap(payload =>
-            from(getAssetsList(payload)).pipe(
+            fromAbortableRequest(signal =>
+                getAssetsList(payload, {signal})
+            ).pipe(
                 concatMap(assetsList => [
                     loadAssetsListActions.success({
                         list: assetsList,

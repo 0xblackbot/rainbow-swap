@@ -1,6 +1,6 @@
 import {getBestRoute} from 'rainbow-swap-sdk';
 import {combineEpics, Epic} from 'redux-observable';
-import {from, of} from 'rxjs';
+import {of} from 'rxjs';
 import {debounceTime, map, switchMap, withLatestFrom} from 'rxjs/operators';
 import {Action} from 'ts-action';
 import {ofType, toPayload} from 'ts-action-operators';
@@ -9,6 +9,7 @@ import {loadSwapRoutesActions} from './swap-routes-actions';
 import {emptyBestRouteResponse} from './swap-routes-state';
 import {RiskTolerance} from '../../enums/risk-tolerance.enum';
 import {DEBOUNCE_DUE_TIME, UNSAFE_INIT_DATA} from '../../globals';
+import {fromAbortableRequest} from '../../utils/abortable-request.utils';
 import {sentryCatchError} from '../../utils/sentry.utils';
 import {RootState} from '../index';
 
@@ -37,18 +38,21 @@ const loadSwapRoutesEpic: Epic<Action, Action, RootState> = (action$, state$) =>
                 state.wallet.pointsState.refWallet ??
                 undefined;
 
-            return from(
-                getBestRoute({
-                    inputAssetAmount: payload.inputAssetAmount,
-                    inputAssetAddress: payload.inputAssetAddress,
-                    outputAssetAddress: payload.outputAssetAddress,
-                    senderAddress: payload.senderAddress,
-                    maxDepth,
-                    maxSplits: payload.maxSplits,
-                    maxSlippage: payload.maxSlippage,
-                    disabledDexGroups: payload.disabledDexGroups,
-                    referralAddress
-                })
+            return fromAbortableRequest(signal =>
+                getBestRoute(
+                    {
+                        inputAssetAmount: payload.inputAssetAmount,
+                        inputAssetAddress: payload.inputAssetAddress,
+                        outputAssetAddress: payload.outputAssetAddress,
+                        senderAddress: payload.senderAddress,
+                        maxDepth,
+                        maxSplits: payload.maxSplits,
+                        maxSlippage: payload.maxSlippage,
+                        disabledDexGroups: payload.disabledDexGroups,
+                        referralAddress
+                    },
+                    {signal}
+                )
             ).pipe(
                 map(response =>
                     loadSwapRoutesActions.success({

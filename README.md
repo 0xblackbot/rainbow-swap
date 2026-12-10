@@ -11,6 +11,8 @@ An open source repository for the Rainbow Swap frontend interface and smart cont
 
 [Swap links and amount prefill](docs/swap-links.md)
 
+[WebMCP swap quotes](docs/features/webmcp-swap-quotes.md)
+
 ### Socials / Contact
 
 - Telegram Channel: [@rainbow_swap](https://t.me/rainbow_swap)
