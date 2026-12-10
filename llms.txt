@@ -1,0 +1,29 @@
+# Rainbow Swap
+
+> Rainbow Swap is a DEX aggregator on the TON blockchain. It supports GRAM,
+> the native asset, and thousands of jettons. It compares liquidity across
+> DEXs including STON.fi, DeDust, TONCO, and Bidask, and can split a swap
+> across routes when that improves the estimated result after gas costs.
+
+Rainbow screens jettons for trade restrictions and unexpected token-level
+fees. The token picker and quote tool expose token verification status.
+
+Swap links use `/<input>/<output>` with token slugs or jetton master
+addresses. Use `GRAM` for the native asset in new links. `TON` also resolves
+to the native asset. The optional `?amount=` takes a positive decimal amount
+in input token units.
+
+In a WebMCP-capable browser, use `get_swap_quote` with `inputToken`,
+`outputToken`, and `inputAmount`. Pass the amount as a plain decimal string.
+The tool returns an estimate and a prefilled swap link without connecting a
+wallet.
+
+In a remote MCP client, use `get_best_route` for a live route and a prefilled
+swap link. Include `senderAddress` to also receive an unsigned TON Connect
+transaction for the user to approve in their wallet.
+
+## Swap
+
+- [Open Rainbow Swap](https://rainbow.ag/)
+- [Prefill a swap of 100 USDT to GRAM](https://rainbow.ag/USDT/GRAM?amount=100)
+- [Hosted MCP discovery catalog](https://rainbow.ag/.well-known/ard.json)

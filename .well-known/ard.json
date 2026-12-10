@@ -1,0 +1,17 @@
+{
+    "entries": [
+        {
+            "identifier": "urn:air:rainbow.ag:swap",
+            "displayName": "Rainbow Swap",
+            "type": "application/mcp-server-card+json",
+            "url": "https://api.rainbow.ag/api/mcp/server-card",
+            "description": "Get live TON swap routes, prefilled links, and unsigned transactions for wallet approval.",
+            "capabilities": ["get_best_route"],
+            "representativeQueries": [
+                "What is the best route to swap 100 USDT for GRAM on TON?",
+                "Find a route from GRAM to cbBTC and estimate the gas cost.",
+                "Prepare a TON token swap for me to approve in my wallet."
+            ]
+        }
+    ]
+}
