@@ -142,6 +142,18 @@ input[type='number']::-webkit-outer-spin-button {
     --attention-bg: rgba(var(--attention-color), 0.15);
 }
 
+/* Reserve the swap form's space before React mounts. */
+#root:empty {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+@media (scripting: none) {
+    #root:empty {
+        min-height: 0;
+    }
+}
+
 .swap-page-details {
     box-sizing: border-box;
     max-width: var(--app-max-width);
