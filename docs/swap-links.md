@@ -48,8 +48,9 @@ Generate the two indexing files in the backend repository, then copy `sitemap.xm
 to `public/` and `sitemap-pairs.json` to `data/` together. The root-site build
 checks that the lists match and emits static HTML for each listed URL. The HTML
 includes a pair description, token addresses where the URL uses them, and ordinary
-links to selected pairs. These details sit below the live swap form once it mounts.
-They hide if the form selects a different pair or runs inside Telegram.
+links to selected pairs. The details start below the viewport while JavaScript
+loads, and React replaces them with the live swap form. They appear at the top
+of the page when JavaScript is disabled.
 
 Netlify serves those files at their extensionless paths and uses a separate swap
 shell for other links, so unknown routes do not inherit the homepage canonical.

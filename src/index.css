@@ -142,23 +142,20 @@ input[type='number']::-webkit-outer-spin-button {
     --attention-bg: rgba(var(--attention-color), 0.15);
 }
 
-/* Reserve the swap form's space before React mounts. */
-#root:empty {
-    min-height: 100vh;
-    min-height: 100dvh;
-}
-
-@media (scripting: none) {
-    #root:empty {
-        min-height: 0;
-    }
-}
-
 .swap-page-details {
     box-sizing: border-box;
     max-width: var(--app-max-width);
     margin: 0 auto;
     padding: var(--3-step);
+    /* Keep the fallback below the first screen while the swap form loads. */
+    padding-block-start: calc(100vh + var(--3-step));
+    padding-block-start: calc(100dvh + var(--3-step));
+}
+
+@media (scripting: none) {
+    .swap-page-details {
+        padding-block-start: var(--3-step);
+    }
 }
 
 .swap-page-details h1 {

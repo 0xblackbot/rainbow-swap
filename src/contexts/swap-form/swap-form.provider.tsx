@@ -1,7 +1,7 @@
 import {FC, PropsWithChildren, useLayoutEffect} from 'react';
 
 import {SwapFormContext} from './swap-form.context';
-import {IS_TMA, WEB_LINK} from '../../globals';
+import {WEB_LINK} from '../../globals';
 import {useSyncSwapFormWithRouter} from '../../hooks/use-set-assets-from-router-params.hook';
 
 export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
@@ -24,17 +24,6 @@ export const SwapFormProvider: FC<PropsWithChildren> = ({children}) => {
             document.head.append(...fallbackMetadata);
         };
     }, [hasResolvedLink]);
-
-    useLayoutEffect(() => {
-        const pageDetails = document.getElementById('swap-page-details');
-        if (pageDetails) {
-            pageDetails.hidden =
-                IS_TMA ||
-                linkStatus === 'missing' ||
-                (linkStatus === 'ready' &&
-                    canonicalPath !== pageDetails.dataset.canonicalPath);
-        }
-    }, [canonicalPath, linkStatus]);
 
     return (
         <SwapFormContext.Provider value={form}>

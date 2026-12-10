@@ -59,13 +59,14 @@ const renderPage = (shell: string, page: SwapPage, links: SwapPage[]) => {
         )
         .replace(
             rootPlaceholder,
-            () => `${rootPlaceholder}
-        <section id="swap-page-details" class="swap-page-details" data-canonical-path="${path}" aria-labelledby="swap-page-heading">
-            <h1 id="swap-page-heading">${escapeHtml(heading)}</h1>
-            <p>${escapeHtml(description)}</p>
-            ${addresses ? `<dl>${addresses}</dl>` : ''}
-            <nav aria-label="Swap links"><ul>${linkItems}</ul></nav>
-        </section>`
+            () => `<div id="root">
+            <main class="swap-page-details" aria-labelledby="swap-page-heading">
+                <h1 id="swap-page-heading">${escapeHtml(heading)}</h1>
+                <p>${escapeHtml(description)}</p>
+                ${addresses ? `<dl>${addresses}</dl>` : ''}
+                <nav aria-label="Swap links"><ul>${linkItems}</ul></nav>
+            </main>
+        </div>`
         );
 };
 
