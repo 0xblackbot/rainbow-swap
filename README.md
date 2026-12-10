@@ -11,7 +11,9 @@ An open source repository for the Rainbow Swap frontend interface and smart cont
 
 [Swap links and amount prefill](docs/swap-links.md)
 
-[WebMCP swap quotes](docs/features/webmcp-swap-quotes.md)
+[Browser WebMCP swap quotes](docs/features/webmcp-swap-quotes.md)
+
+[Hosted MCP discovery catalog](https://rainbow.ag/.well-known/ard.json)
 
 ### Socials / Contact
 
@@ -25,7 +27,10 @@ TON DEXes have fragmented liquidity, each with its own set of liquid tokens. As 
 
 ### Solution
 
-Rainbow Swap aggregates liquidity from multiple TON DEXes, distributing trade volume across optimal routes to minimize price impact and slippage. This ensures users get the best possible prices in a single transaction.
+Rainbow Swap searches supported TON DEX pools for the best estimated swap
+result. It can split a trade across multiple routes and compares the combined
+output after pool fees, price impact, and estimated execution costs such as
+network gas. You review the quote and approve the swap once in your wallet.
 
 ### Examples
 
