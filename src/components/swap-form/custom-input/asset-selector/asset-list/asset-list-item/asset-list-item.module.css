@@ -17,13 +17,32 @@
 
 .token_button {
     width: 100%;
-    background: transparent;
+    position: relative;
+    background-color: transparent;
     text-align: left;
     cursor: pointer;
+    transition: var(--control-transition);
 }
 
-.token_button:hover {
-    background-color: var(--secondary-bg-color);
+.token_button[aria-current='true'] {
+    --row-hover: var(--tinted-hover-color);
+    --row-pressed: var(--tinted-pressed-color);
+    background-color: var(--attention-bg);
+}
+
+.token_button:focus-visible {
+    outline: 2px solid var(--button-accent-color);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .token_button:hover {
+        background-color: var(--row-hover, var(--surface-hover-color));
+    }
+}
+
+.token_button:active {
+    background-color: var(--row-pressed, var(--surface-pressed-color));
 }
 
 .img {
@@ -32,6 +51,21 @@
     align-self: center;
     border-radius: 50%;
     object-fit: cover;
+}
+
+.current_check {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    left: calc(var(--2-step) + 28px);
+    top: calc(var(--step) + 31px);
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--secondary-bg-color);
+    border-radius: 50%;
+    background: var(--button-color);
+    color: var(--button-text-color);
 }
 
 .info_container {

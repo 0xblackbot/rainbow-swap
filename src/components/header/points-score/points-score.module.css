@@ -1,7 +1,25 @@
 .container {
-    padding: 2px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: var(--touch-target-size);
     margin-right: var(--step);
-    border-radius: 20px;
+    padding: 0;
+    border-radius: var(--pill-radius);
+    background: transparent;
+    color: var(--text-color);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.rim {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    height: calc(var(--touch-target-size) - 2 * var(--header-button-inset));
+    padding: 2px;
+    border-radius: inherit;
     background: linear-gradient(
             90deg,
             #ff0000 0%,
@@ -18,16 +36,31 @@
     );
     background-size: 200% 200%;
     animation: anim 6s linear infinite;
-    cursor: pointer;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
 }
 
 .container_body {
-    padding: 5px 10px;
-    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: var(--pill-radius);
     background-color: var(--bg-color);
+    transition: var(--control-transition);
+}
+
+.container:focus-visible {
+    outline: 2px solid var(--button-accent-color);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .container:hover .container_body {
+        background-color: var(--surface-hover-color);
+    }
+}
+
+.container:active .container_body {
+    background-color: var(--surface-pressed-color);
 }
 
 .text {

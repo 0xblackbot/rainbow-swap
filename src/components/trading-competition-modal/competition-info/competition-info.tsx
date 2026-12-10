@@ -165,7 +165,7 @@ export const CompetitionInfo: FC<Props> = ({onClose}) => {
                 </div>
             </div>
             <Button
-                size="m"
+                size="l"
                 mode="bezeled"
                 stretched={true}
                 onClick={handleTradeNowClick}

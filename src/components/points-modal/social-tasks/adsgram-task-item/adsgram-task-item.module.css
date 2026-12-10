@@ -18,7 +18,7 @@
     margin-right: var(--step);
     border-radius: var(--step);
     background: var(--attention-bg);
-    color: var(--button-color);
+    color: var(--button-accent-color);
 }
 
 .cooldownText {
@@ -59,10 +59,7 @@
     padding: var(--step) var(--2-step);
     color: var(--text-color);
     font-family: inherit;
-}
-
-.task:hover {
-    background-color: var(--secondary-bg-color);
+    transition: var(--control-transition);
 }
 
 .reward {
@@ -80,4 +77,14 @@
     justify-content: center;
     width: 56px;
     height: 28px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .task:hover {
+        background-color: var(--surface-hover-color);
+    }
+}
+
+.task:active {
+    background-color: var(--surface-pressed-color);
 }

@@ -112,61 +112,62 @@ export const SwapDetails: FC<Props> = ({
                             isOpen ? styles.info_container_open : ''
                         )}
                     >
-                        <div className={styles.info_container_ident} />
-                        <div className={styles.row}>
-                            <p>Max slippage</p>
-                            <Skeleton
-                                isLoading={isRoutesLoading}
-                                inert={isRoutePending}
-                            >
-                                <p>{data.maxSlippage}</p>
-                            </Skeleton>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.cell}>
-                                <p>Receive at least</p>
-                                <TooltipIcon
-                                    text={data.receiveAtLeastTooltipText}
-                                />
+                        <div className={styles.info_content}>
+                            <div className={styles.row}>
+                                <p>Max slippage</p>
+                                <Skeleton
+                                    isLoading={isRoutesLoading}
+                                    inert={isRoutePending}
+                                >
+                                    <p>{data.maxSlippage}</p>
+                                </Skeleton>
                             </div>
-                            <Skeleton
-                                isLoading={isRoutesLoading}
-                                inert={isRoutePending}
+                            <div className={styles.row}>
+                                <div className={styles.cell}>
+                                    <p>Receive at least</p>
+                                    <TooltipIcon
+                                        text={data.receiveAtLeastTooltipText}
+                                    />
+                                </div>
+                                <Skeleton
+                                    isLoading={isRoutesLoading}
+                                    inert={isRoutePending}
+                                >
+                                    <p>{data.receiveAtLeast}</p>
+                                </Skeleton>
+                            </div>
+                            <div className={styles.row}>
+                                <p>Gas Fee</p>
+                                <Skeleton
+                                    isLoading={isRoutesLoading}
+                                    inert={isRoutePending}
+                                >
+                                    <p>{data.gasFee}</p>
+                                </Skeleton>
+                            </div>
+                            <div className={styles.row}>
+                                <p>Routing Fee</p>
+                                <Skeleton
+                                    isLoading={isRoutesLoading}
+                                    inert={isRoutePending}
+                                >
+                                    <p>{data.routingFee}</p>
+                                </Skeleton>
+                            </div>
+                            <div className={styles.row}>
+                                <p>Swap route</p>
+                            </div>
+                            <div
+                                className={styles.routes_container}
+                                aria-hidden={isRoutePending}
                             >
-                                <p>{data.receiveAtLeast}</p>
-                            </Skeleton>
-                        </div>
-                        <div className={styles.row}>
-                            <p>Gas Fee</p>
-                            <Skeleton
-                                isLoading={isRoutesLoading}
-                                inert={isRoutePending}
-                            >
-                                <p>{data.gasFee}</p>
-                            </Skeleton>
-                        </div>
-                        <div className={styles.row}>
-                            <p>Routing Fee</p>
-                            <Skeleton
-                                isLoading={isRoutesLoading}
-                                inert={isRoutePending}
-                            >
-                                <p>{data.routingFee}</p>
-                            </Skeleton>
-                        </div>
-                        <div className={styles.row}>
-                            <p>Swap route</p>
-                        </div>
-                        <div
-                            className={styles.routes_container}
-                            aria-hidden={isRoutePending}
-                        >
-                            {swapDisplayData.routes.map((route, index) => (
-                                <RouteInfo
-                                    key={`route-${index}`}
-                                    route={route}
-                                />
-                            ))}
+                                {swapDisplayData.routes.map((route, index) => (
+                                    <RouteInfo
+                                        key={`route-${index}`}
+                                        route={route}
+                                    />
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </>

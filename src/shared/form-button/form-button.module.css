@@ -1,0 +1,5 @@
+.native_footer_space {
+    flex: 0 0 var(--2-step);
+    margin-top: auto;
+    background-color: var(--bg-color);
+}

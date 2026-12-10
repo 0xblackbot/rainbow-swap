@@ -17,12 +17,33 @@
     right: 0;
     bottom: 0;
     left: 0;
-    opacity: 1;
-    transition: opacity .15s ease-out;
+    background-color: var(--button-background);
+    transition: var(--control-transition);
+    pointer-events: none;
 }
 
 .button * {
     z-index: 1;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+    cursor: default;
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--button-accent-color);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .button:hover:not(:disabled):not([aria-disabled='true'])::after {
+        background-color: var(--button-hover);
+    }
+}
+
+.button:active:not(:disabled):not([aria-disabled='true'])::after {
+    background-color: var(--button-pressed);
 }
 
 .stretched {
@@ -60,43 +81,43 @@
     gap: 10px;
     height: 50px;
     padding: 10px 20px;
-    border-radius: var(--border-radius);
+    border-radius: var(--pill-radius);
     font-size: 17px;
     line-height: 26px;
 }
 
+.toolbar {
+    gap: 6px;
+    height: var(--touch-target-size);
+    padding: 0 12px;
+    border-radius: var(--pill-radius);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.toolbar::after {
+    top: var(--header-button-inset);
+    bottom: var(--header-button-inset);
+    border-radius: inherit;
+}
+
 .filled {
+    --button-background: var(--button-color);
+    --button-hover: var(--primary-hover-color);
+    --button-pressed: var(--primary-pressed-color);
     color: var(--button-text-color);
 }
 
-.filled::after {
-    background: var(--button-color);
-}
-
-.filled:hover::after {
-    opacity: .85;
-}
-
 .bezeled {
-    color: var(--button-color);
-}
-
-.bezeled::after {
-    background: var(--attention-bg);
-}
-
-.bezeled:hover::after {
-    opacity: .7;
+    --button-background: var(--attention-bg);
+    --button-hover: var(--tinted-hover-color);
+    --button-pressed: var(--tinted-pressed-color);
+    color: var(--button-accent-color);
 }
 
 .gray {
+    --button-background: var(--neutral-button-color, var(--header-bg-color));
+    --button-hover: var(--neutral-button-hover, var(--neutral-hover-color));
+    --button-pressed: var(--neutral-button-pressed, var(--neutral-pressed-color));
     color: var(--text-color);
-}
-
-.gray::after {
-    background: var(--header-bg-color);
-}
-
-.gray:hover::after {
-    opacity: .6;
 }

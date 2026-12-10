@@ -1,5 +1,5 @@
 import {Asset} from 'rainbow-swap-sdk';
-import {ChangeEvent, FC, RefObject, useEffect, useMemo} from 'react';
+import {ChangeEvent, FC, useEffect, useMemo, useRef} from 'react';
 import {List, useListRef} from 'react-window';
 
 import {AssetListItem} from './asset-list-item/asset-list-item';
@@ -21,13 +21,14 @@ import styles from '../asset-selector.module.css';
 import {sortAssets} from '../utils/sort-assets.utils';
 
 interface Props {
-    searchRef: RefObject<HTMLInputElement | null>;
+    selectedAddress: string;
     onChange: (newValue: Asset) => void;
 }
 
-export const AssetList: FC<Props> = ({searchRef, onChange}) => {
+export const AssetList: FC<Props> = ({selectedAddress, onChange}) => {
     const dispatch = useDispatch();
     const divHeight = useDivHeight();
+    const searchRef = useRef<HTMLInputElement>(null);
 
     const listRef = useListRef(null);
 
@@ -44,6 +45,7 @@ export const AssetList: FC<Props> = ({searchRef, onChange}) => {
     const data = useMemo(() => {
         const listProps: AssetListItemProps = {
             isLoading: isAssetsLoading,
+            selectedAddress,
             dataArray: sortedAssetsList.map(asset => ({
                 asset,
                 balance: formatTokenBalance(
@@ -60,7 +62,13 @@ export const AssetList: FC<Props> = ({searchRef, onChange}) => {
             listProps,
             isListEmpty
         };
-    }, [isAssetsLoading, sortedAssetsList, balancesRecord, onChange]);
+    }, [
+        isAssetsLoading,
+        selectedAddress,
+        sortedAssetsList,
+        balancesRecord,
+        onChange
+    ]);
 
     const itemCount = useMemo(() => {
         const dataLength =

@@ -11,12 +11,20 @@ export const PointsScore = () => {
     const handleClick = () => modals.openPointsModal();
 
     return (
-        <div className={styles.container} onClick={handleClick}>
-            <div className={styles.container_body}>
-                <p className={styles.text}>
-                    {walletAddress && points > 0 ? `${points} XP` : 'Farm XP'}
-                </p>
-            </div>
-        </div>
+        <button
+            type="button"
+            className={styles.container}
+            onClick={handleClick}
+        >
+            <span className={styles.rim}>
+                <span className={styles.container_body}>
+                    <span className={styles.text}>
+                        {walletAddress && points > 0
+                            ? `${points} XP`
+                            : 'Farm XP'}
+                    </span>
+                </span>
+            </span>
+        </button>
     );
 };

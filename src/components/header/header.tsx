@@ -34,7 +34,11 @@ export const Header = () => {
                 {walletAddress ? (
                     <WalletMenu walletAddress={walletAddress} />
                 ) : (
-                    <Button size="s" mode="filled" onClick={handleConnect}>
+                    <Button
+                        size="toolbar"
+                        mode="filled"
+                        onClick={handleConnect}
+                    >
                         <span>Connect</span>
                     </Button>
                 )}

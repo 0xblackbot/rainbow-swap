@@ -4,7 +4,6 @@ import {FC, memo, useCallback, useEffect, useId, useRef, useState} from 'react';
 import {AssetList} from './asset-list/asset-list';
 import styles from './asset-selector.module.css';
 import {ChevronDownIcon} from '../../../../assets/icons/ChevronDownIcon/ChevronDownIcon';
-import {IS_TMA} from '../../../../globals';
 import {BottomSheet} from '../../../../shared/bottom-sheet/bottom-sheet';
 import {FormButton} from '../../../../shared/form-button/form-button';
 import {useDispatch} from '../../../../store';
@@ -25,7 +24,6 @@ export const AssetSelector: FC<Props> = memo(
         const [isOpen, setIsOpen] = useState(false);
         const descriptionId = useId();
         const triggerRef = useRef<HTMLButtonElement>(null);
-        const searchRef = useRef<HTMLInputElement>(null);
 
         useEffect(() => {
             if (!isOpen) {
@@ -73,9 +71,11 @@ export const AssetSelector: FC<Props> = memo(
                     headerTitle={headerTitle}
                     onClose={handleDismiss}
                     returnFocus={triggerRef}
-                    initialFocus={IS_TMA ? undefined : searchRef}
                 >
-                    <AssetList searchRef={searchRef} onChange={handleChange} />
+                    <AssetList
+                        selectedAddress={value.address}
+                        onChange={handleChange}
+                    />
                     <FormButton
                         text="Close"
                         containerClassName={styles.footer_container}

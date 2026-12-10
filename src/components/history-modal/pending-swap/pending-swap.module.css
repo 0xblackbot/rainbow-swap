@@ -26,5 +26,5 @@
 .link_icon {
     width: var(--2-step);
     height: var(--2-step);
-    fill: var(--button-color);
+    fill: currentColor;
 }

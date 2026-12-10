@@ -7,6 +7,6 @@ export const showSuccessToast = (text: string) =>
     toast.success(text, {icon: ToastSuccessIcon});
 
 export const showErrorToast = (text: string) =>
-    toast.error(text, {icon: ToastErrorIcon});
+    toast.error(text, {icon: ToastErrorIcon, role: 'alert'});
 
 export const showInfoToast = (text: string) => toast.info(text, {});

@@ -196,7 +196,7 @@ export const ReferrerStats = () => {
             {walletAddress ? (
                 <>
                     <Button
-                        size="m"
+                        size="l"
                         mode="gray"
                         stretched={true}
                         className={styles.copy_button}
@@ -206,7 +206,7 @@ export const ReferrerStats = () => {
                         <span>Copy referral link</span>
                     </Button>
                     <Button
-                        size="m"
+                        size="l"
                         mode="bezeled"
                         stretched={true}
                         onClick={handleClaimClick}
@@ -216,7 +216,7 @@ export const ReferrerStats = () => {
                 </>
             ) : (
                 <Button
-                    size="m"
+                    size="l"
                     mode="bezeled"
                     stretched={true}
                     onClick={handleConnect}

@@ -78,7 +78,12 @@ export const WalletMenu: FC<Props> = ({walletAddress}) => {
                     isOpen ? styles.open : styles.close
                 )}
             >
-                <Button size="s" mode="filled" onClick={handleMenuClick}>
+                <Button
+                    size="toolbar"
+                    mode="filled"
+                    aria-expanded={isOpen}
+                    onClick={handleMenuClick}
+                >
                     <span>{shortWalletAddress}</span>
                 </Button>
 

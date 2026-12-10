@@ -43,6 +43,11 @@
     margin-top: var(--2-step);
 }
 
+button.connect_button {
+    height: var(--touch-target-size);
+    border-radius: var(--pill-radius);
+}
+
 .copy_icon {
     stroke: var(--text-color);
 }

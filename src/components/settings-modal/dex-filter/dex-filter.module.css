@@ -92,3 +92,17 @@
         grid-template-columns: 1fr;
     }
 }
+
+.group_toggle {
+    transition: var(--control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .group_toggle:hover {
+        background-color: var(--neutral-hover-color);
+    }
+}
+
+.group_toggle:active {
+    background-color: var(--neutral-pressed-color);
+}

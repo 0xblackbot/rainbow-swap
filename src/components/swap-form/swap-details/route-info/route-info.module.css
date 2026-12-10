@@ -40,7 +40,7 @@
 }
 
 .route_info :last-child {
-    color: var(--button-color);
+    color: var(--button-accent-color);
 }
 
 .route > :first-child {

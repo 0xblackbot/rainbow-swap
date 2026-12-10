@@ -1,5 +1,6 @@
 .modal_backdrop {
-    height: 100dvh;
+    --sheet-viewport-height: 100vh;
+    height: var(--sheet-viewport-height);
     position: fixed;
     top: 0;
     left: 0;
@@ -32,15 +33,47 @@ dialog.modal_backdrop::backdrop {
 }
 
 .header_button {
+    position: relative;
     display: flex;
+    flex-shrink: 0;
     justify-content: center;
     align-items: center;
-    border: none;
+    width: var(--touch-target-size);
+    height: var(--touch-target-size);
+    border-radius: 50%;
+    cursor: pointer;
     background-color: transparent;
 }
 
+.header_button::before {
+    content: '';
+    position: absolute;
+    top: var(--close-button-inset);
+    right: var(--close-button-inset);
+    width: var(--close-button-face);
+    height: var(--close-button-face);
+    border-radius: 50%;
+    background-color: var(--header-bg-color);
+    transition: var(--control-transition);
+}
+
+.header_button:focus-visible {
+    outline: 2px solid var(--button-accent-color);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .header_button:hover::before {
+        background-color: var(--neutral-hover-color);
+    }
+}
+
+.header_button:active::before {
+    background-color: var(--neutral-pressed-color);
+}
+
 .xIcon {
-    cursor: pointer;
+    position: relative;
     color: var(--text-color);
 }
 
@@ -54,15 +87,30 @@ dialog.modal_backdrop.open {
 }
 
 .modal_content {
-    height: calc(100dvh - 60px - var(--app-safe-area-inset-top));
+    --sheet-radius: 34px;
+    --close-button-face: calc(2 * (var(--sheet-radius) - var(--2-step)));
+    --close-button-inset: calc((var(--touch-target-size) - var(--close-button-face)) / 2);
+    height: calc(var(--sheet-viewport-height) - 60px);
     display: flex;
     flex-direction: column;
-    border-top-left-radius: var(--border-radius);
-    border-top-right-radius: var(--border-radius);
-    background-color: var(--bg-color);
+    border-top-left-radius: var(--sheet-radius);
+    border-top-right-radius: var(--sheet-radius);
+    background-color: var(--secondary-bg-color);
     overflow: hidden;
     transform: translateY(100%);
     transition: transform 0.4s ease-in-out;
+}
+
+@supports (height: 100dvh) {
+    .modal_backdrop {
+        --sheet-viewport-height: 100dvh;
+    }
+}
+
+@supports (height: max(0px, 1px)) {
+    .modal_content {
+        height: calc(var(--sheet-viewport-height) - 60px - var(--app-safe-area-inset-top));
+    }
 }
 
 .modal_backdrop.open .modal_content {
@@ -74,18 +122,18 @@ dialog.modal_backdrop.open {
 }
 
 .header_container {
+    --header-inset: calc(var(--2-step) - var(--close-button-inset));
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--2-step);
-}
-
-.empty_container {
-    width: 32px;
+    box-sizing: border-box;
+    min-height: 60px;
+    padding: var(--header-inset) var(--header-inset) var(--half-step) var(--2-step);
 }
 
 .header_text {
-    text-align: center;
-    font-size: 18px;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
     color: var(--text-color);
 }

@@ -20,12 +20,12 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    margin: var(--step) var(--2-step);
+    margin: var(--half-step) var(--2-step) var(--step);
 }
 
 .modalInput {
-    background: var(--secondary-bg-color);
-    border-radius: 999999px;
+    background: var(--header-bg-color);
+    border-radius: var(--pill-radius);
     padding: var(--step) var(--2-step) var(--step) var(--5-step);
     color: var(--text-color);
     font-size: 16px;
@@ -54,6 +54,18 @@
     transform: translateY(-50%);
     color: var(--hint-color);
     padding: var(--step);
+    border-radius: 50%;
+    transition: var(--control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .xcircleIcon:hover {
+        background-color: var(--neutral-hover-color);
+    }
+}
+
+.xcircleIcon:active {
+    background-color: var(--neutral-pressed-color);
 }
 
 .img {
@@ -63,10 +75,11 @@
     object-fit: cover;
 }
 
-.selected_asset_button {
-    gap: var(--half-step);
-    border-radius: 999999px;
-    padding: 5px;
+button.selected_asset_button {
+    height: var(--touch-target-size);
+    gap: 5px;
+    border-radius: var(--pill-radius);
+    padding: 0 12px 0 6px;
     font-size: 18px;
     color: var(--text-color);
 }
@@ -93,6 +106,6 @@
 .footer_container {
     margin-top: auto;
     padding: var(--2-step);
-    background-color: var(--header-bg-color);
+    background-color: var(--secondary-bg-color);
     border-top: 1px solid var(--border-color);
 }

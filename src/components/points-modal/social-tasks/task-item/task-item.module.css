@@ -3,10 +3,7 @@
     align-items: center;
     padding: var(--step) var(--2-step);
     cursor: pointer;
-}
-
-.container:hover {
-    background-color: var(--secondary-bg-color);
+    transition: var(--control-transition);
 }
 
 .image {
@@ -36,4 +33,14 @@
 .childrenContainer {
     display: flex;
     margin-left: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .container:hover {
+        background-color: var(--surface-hover-color);
+    }
+}
+
+.container:active {
+    background-color: var(--surface-pressed-color);
 }

@@ -41,12 +41,12 @@
 }
 
 .confirmation .title {
-    color: var(--button-color);
+    color: var(--button-accent-color);
 }
 
 .confirmation a,
 .privacy_note a {
-    color: var(--button-color);
+    color: var(--button-accent-color);
     text-decoration: underline;
     text-underline-offset: 2px;
 }

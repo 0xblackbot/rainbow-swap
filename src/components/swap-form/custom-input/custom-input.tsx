@@ -72,8 +72,9 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                     <div className={styles.input_wrapper}>
                         <input
                             id="swap-send-amount"
-                            type="tel"
+                            type="text"
                             inputMode="decimal"
+                            autoComplete="off"
                             disabled={disabled}
                             className={getClassName(
                                 styles.input_field,

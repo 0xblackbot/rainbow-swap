@@ -10,11 +10,25 @@
     transform: translate(-50%, 50%);
     justify-content: center;
     align-items: center;
-    border-radius: var(--2-step);
+    border-radius: 50%;
     border: 2px solid var(--bg-color);
     z-index: 1;
 }
 
-.icon{
-    color: var(--button-color);
+.icon {
+    color: var(--button-accent-color);
+}
+
+.currency_selector_button:not(:disabled) {
+    transition: var(--control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .currency_selector_button:not(:disabled):hover {
+        background-color: var(--surface-hover-color);
+    }
+}
+
+.currency_selector_button:not(:disabled):active {
+    background-color: var(--surface-pressed-color);
 }

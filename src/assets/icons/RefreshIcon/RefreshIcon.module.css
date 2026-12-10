@@ -47,12 +47,6 @@
     opacity: 0.55;
 }
 
-@media (hover: hover) {
-    .refresh_icon_button:not(.disabled):hover {
-        color: var(--text-color);
-    }
-}
-
 @keyframes refreshLoadingPulse {
     0% {
         color: var(--hint-color);
@@ -136,4 +130,19 @@
             150% 50%
         );
     }
+}
+
+.refresh_icon_button:not(:disabled) {
+    border-radius: 50%;
+    transition: var(--control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .refresh_icon_button:not(:disabled):hover {
+        background-color: var(--surface-hover-color);
+    }
+}
+
+.refresh_icon_button:not(:disabled):active {
+    background-color: var(--surface-pressed-color);
 }

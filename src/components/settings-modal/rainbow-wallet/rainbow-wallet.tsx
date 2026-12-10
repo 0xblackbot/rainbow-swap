@@ -207,7 +207,7 @@ const RainbowWalletControls = ({
                 can’t connect directly.
             </p>
             <Button
-                size="m"
+                size="l"
                 mode="bezeled"
                 stretched={true}
                 className={styles.withdraw_button}

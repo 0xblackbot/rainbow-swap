@@ -1,10 +1,10 @@
 .replacement {
-    height: 56px;
+    height: var(--header-height);
     padding-top: var(--app-safe-area-inset-top);
 }
 
 .container {
-    height: 56px;
+    height: var(--header-height);
     padding-top: var(--app-safe-area-inset-top);
     background-color: var(--bg-color);
     position: fixed;
@@ -23,5 +23,5 @@
     box-sizing: border-box;
     justify-content: space-between;
     align-items: center;
-    padding: var(--step);
+    padding: 0 var(--step);
 }

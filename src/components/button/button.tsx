@@ -15,7 +15,7 @@ interface Props
     extends
         PropsWithChildren,
         Omit<AllHTMLAttributes<HTMLButtonElement>, 'size'> {
-    size: 'xs' | 's' | 'm' | 'l';
+    size: 'xs' | 's' | 'm' | 'l' | 'toolbar';
     mode: 'filled' | 'bezeled' | 'gray';
     stretched?: boolean;
     className?: string;
@@ -28,7 +28,8 @@ const sizeClassNameRecord: Record<Props['size'], string> = {
     xs: styles.xs,
     s: styles.s,
     m: styles.m,
-    l: styles.l
+    l: styles.l,
+    toolbar: styles.toolbar
 };
 
 const modeClassNameRecord: Record<Props['mode'], string> = {

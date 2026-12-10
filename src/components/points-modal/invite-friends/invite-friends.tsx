@@ -40,7 +40,7 @@ export const InviteFriends = () => {
             </p>
             {walletAddress ? (
                 <Button
-                    size="m"
+                    size="l"
                     mode="gray"
                     stretched={true}
                     className={styles.copy_button}
@@ -52,7 +52,8 @@ export const InviteFriends = () => {
             ) : (
                 <Button
                     size="m"
-                    mode="gray"
+                    mode="filled"
+                    className={styles.connect_button}
                     stretched={true}
                     onClick={handleConnect}
                 >

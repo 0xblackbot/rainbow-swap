@@ -24,7 +24,6 @@ interface Props extends PropsWithChildren {
     onClose: EmptyFn;
     headerTitle: string;
     returnFocus?: RefObject<HTMLButtonElement | null>;
-    initialFocus?: RefObject<HTMLInputElement | null>;
 }
 
 const wrapDialogFocus = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -50,12 +49,12 @@ export const BottomSheet: FC<Props> = ({
     onClose,
     headerTitle,
     returnFocus,
-    initialFocus,
     children
 }) => {
     const [isVisible, setIsVisible] = useState(false);
     const headerId = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const restoreKeyboardFocus = useRef(false);
 
     usePreventScroll(isOpen);
     useTrackPageView(headerTitle, isOpen);
@@ -74,13 +73,20 @@ export const BottomSheet: FC<Props> = ({
     useLayoutEffect(() => {
         const dialog = dialogRef.current;
         if (isOpen && isVisible && dialog && !dialog.open) {
+            restoreKeyboardFocus.current =
+                returnFocus?.current?.matches(':focus-visible') ?? false;
             dialog.showModal();
-            (initialFocus?.current ?? dialog).focus({preventScroll: true});
+            dialog.focus({preventScroll: true});
         } else if (!isOpen && dialog?.open) {
             dialog.close();
-            returnFocus?.current?.focus({preventScroll: true});
+            const trigger = returnFocus?.current;
+            if (restoreKeyboardFocus.current) {
+                trigger?.focus({preventScroll: true});
+            } else if (document.activeElement === trigger) {
+                trigger?.blur();
+            }
         }
-    }, [initialFocus, isOpen, isVisible, returnFocus]);
+    }, [isOpen, isVisible, returnFocus]);
 
     const className = getClassName(
         styles.modal_backdrop,
@@ -106,8 +112,8 @@ export const BottomSheet: FC<Props> = ({
                             >
                                 <XIcon
                                     className={styles.xIcon}
-                                    width="24px"
-                                    height="24px"
+                                    width="18px"
+                                    height="18px"
                                 />
                             </button>
                         </div>
@@ -126,12 +132,16 @@ export const BottomSheet: FC<Props> = ({
                 aria-labelledby={headerId}
                 inert={!isOpen}
                 onClick={onClose}
-                onKeyDown={wrapDialogFocus}
-                onClose={() => {
-                    if (isOpen && !dialogRef.current?.open) {
-                        onClose();
-                        returnFocus.current?.focus({preventScroll: true});
-                    }
+                onPointerDownCapture={() => {
+                    restoreKeyboardFocus.current = false;
+                }}
+                onKeyDown={event => {
+                    restoreKeyboardFocus.current = true;
+                    wrapDialogFocus(event);
+                }}
+                onCancel={event => {
+                    event.preventDefault();
+                    onClose();
                 }}
             >
                 {content}

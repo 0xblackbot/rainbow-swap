@@ -52,12 +52,21 @@
     transition: color 0.2s ease-in-out;
 }
 
-@media (hover: hover) {
+.ident_container {
+    height: var(--2-step);
+}
+
+.settings_button {
+    border-radius: 50%;
+    transition: var(--control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
     .settings_button:hover {
-        color: var(--text-color);
+        background-color: var(--surface-hover-color);
     }
 }
 
-.ident_container {
-    height: var(--2-step);
+.settings_button:active {
+    background-color: var(--surface-pressed-color);
 }

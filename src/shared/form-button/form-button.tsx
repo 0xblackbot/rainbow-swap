@@ -1,5 +1,6 @@
 import {FC, useEffect} from 'react';
 
+import styles from './form-button.module.css';
 import {MainButton} from './main-button/main-button';
 import {MainButtonProps} from './main-button/main-button.props';
 import {Button} from '../../components/button/button';
@@ -26,7 +27,17 @@ export const FormButton: FC<Props> = ({
     }, [isMainButtonAvailable]);
 
     if (isMainButtonAvailable) {
-        return <MainButton text={text} onClick={onClick} disabled={disabled} />;
+        return (
+            <>
+                {containerClassName && (
+                    <div
+                        className={styles.native_footer_space}
+                        aria-hidden="true"
+                    />
+                )}
+                <MainButton text={text} onClick={onClick} disabled={disabled} />
+            </>
+        );
     }
 
     return (

@@ -26,18 +26,20 @@
 
 .menu_content {
     position: absolute;
-    top: var(--header-height);
+    top: calc(100% + var(--half-step));
     right: 0;
     display: grid;
-    gap: var(--step);
+    min-width: 220px;
     background-color: var(--secondary-bg-color);
-    padding: var(--step);
-    border-radius: 20px;
-    box-shadow: 0 2px 2px black;
+    padding: 2px 0;
+    overflow: hidden;
+    border: 1px solid var(--control-border-color);
+    border-radius: 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     transform: translateX(50vw);
     opacity: 0;
     visibility: hidden;
-    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;;
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
 }
 
 .container.open .menu_content {
@@ -46,30 +48,32 @@
     visibility: visible;
 }
 
-.menu_button {
+.menu_content .menu_button {
+    --neutral-button-color: transparent;
+    --neutral-button-hover: var(--surface-hover-color);
+    --neutral-button-pressed: var(--surface-pressed-color);
     min-width: max-content;
-    justify-content: start !important;
+    height: var(--touch-target-size);
+    padding: 0 var(--2-step);
+    justify-content: flex-start;
+    border-radius: 0;
 }
 
-.disconnect_button {
-    transition: color 0.3s ease-in-out;
+.menu_button:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
 }
 
-.disconnect_button svg {
-    transition: stroke 0.3s ease-in-out;
+.menu_button:focus-visible {
+    outline-offset: -2px;
 }
 
-.disconnect_button:hover {
-    color: var(--error-color) !important;
-}
-
-.disconnect_button:hover svg {
-    stroke: var(--error-color);
+.menu_content .disconnect_button {
+    color: var(--destructive-text-color);
 }
 
 .menu_button_icon {
     width: 18px;
     height: 18px;
-    fill: var(--text-color);
-    stroke: var(--text-color);
+    fill: currentColor;
+    stroke: currentColor;
 }

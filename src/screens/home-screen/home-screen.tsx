@@ -1,5 +1,9 @@
-import {memo, useEffect} from 'react';
-import {ToastContainer} from 'react-toastify';
+import {memo, useEffect, useLayoutEffect} from 'react';
+import {
+    cssTransition,
+    ToastContainer,
+    type ToastTransitionProps
+} from 'react-toastify';
 
 import {Footer} from '../../components/footer/footer';
 import {Header} from '../../components/header/header';
@@ -19,6 +23,33 @@ import {
     loadWalletDataActions
 } from '../../store/wallet/wallet-actions';
 import {EMPTY_WALLET_DATA} from '../../types/get-wallet-data.type';
+
+const AnimatedToast = cssTransition({
+    enter: 'rainbow-toast-enter',
+    exit: 'rainbow-toast-exit',
+    collapse: false
+});
+
+const ToastTransition = (props: ToastTransitionProps) => {
+    const {isIn, nodeRef, preventExitTransition} = props;
+
+    useLayoutEffect(() => {
+        const toast = nodeRef.current;
+        if (isIn || !toast) return;
+
+        toast.style.setProperty(
+            '--toast-closed-margin',
+            `${-toast.getBoundingClientRect().height}px`
+        );
+
+        // Keep a swiped toast hidden while the remaining toasts move up.
+        if (preventExitTransition) {
+            toast.style.visibility = 'hidden';
+        }
+    }, [isIn, nodeRef, preventExitTransition]);
+
+    return <AnimatedToast {...props} preventExitTransition={false} />;
+};
 
 export const HomeScreen = memo(() => {
     const dispatch = useDispatch();
@@ -64,6 +95,10 @@ export const HomeScreen = memo(() => {
             <ModalsProvider>
                 <ToastContainer
                     position="top-center"
+                    transition={ToastTransition}
+                    role="status"
+                    hideProgressBar
+                    closeButton={false}
                     pauseOnHover={false}
                     pauseOnFocusLoss={false}
                     closeOnClick={true}

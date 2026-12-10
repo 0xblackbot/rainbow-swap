@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: var(--step);
     background-color: var(--secondary-bg-color);
-    border-radius: var(--border-radius);
+    border-radius: 26px;
     padding: var(--2-step);
     position: relative;
 }
@@ -21,8 +21,11 @@
 }
 
 .input_field {
+    --input-color: var(--text-color);
+
     background-color: transparent;
-    color: var(--text-color);
+    caret-color: var(--input-color);
+    color: var(--input-color);
     font-size: 36px;
     outline: none;
     flex: 1;
@@ -30,7 +33,20 @@
 }
 
 .input_field_error {
-    color: var(--error-color);
+    --input-color: var(--error-color);
+}
+
+/* Keep this selector independent for older WebViews after CSS minification. */
+.input_field:-webkit-autofill {
+    box-shadow: inset 0 0 0 100vmax var(--secondary-bg-color);
+    -webkit-text-fill-color: var(--input-color);
+}
+
+@supports selector(:autofill) {
+    .input_field:autofill {
+        box-shadow: inset 0 0 0 100vmax var(--secondary-bg-color);
+        -webkit-text-fill-color: var(--input-color);
+    }
 }
 
 .input_field::placeholder {

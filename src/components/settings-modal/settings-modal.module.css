@@ -36,6 +36,12 @@
     border-radius: var(--2-step);
 }
 
+:global(:root[data-theme='light']) .selector_container {
+    --neutral-button-color: #ededf2;
+    border-radius: var(--pill-radius);
+    border-color: var(--control-border-color);
+}
+
 .selector_divider {
     padding: 0 var(--half-step);
 }
@@ -49,6 +55,6 @@
 .footer_container {
     margin-top: auto;
     padding: var(--2-step);
-    background-color: var(--header-bg-color);
+    background-color: var(--secondary-bg-color);
     border-top: 1px solid var(--border-color);
 }

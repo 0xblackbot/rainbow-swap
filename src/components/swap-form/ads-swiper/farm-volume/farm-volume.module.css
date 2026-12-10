@@ -34,7 +34,7 @@
 
 .title {
     font-size: 16px;
-    color: var(--button-color);
+    color: var(--button-accent-color);
 }
 
 .list_container {
@@ -54,7 +54,7 @@
 
 .message {
     font-size: 14px;
-    color: var(--button-color);
+    color: var(--button-accent-color);
 }
 
 .button {

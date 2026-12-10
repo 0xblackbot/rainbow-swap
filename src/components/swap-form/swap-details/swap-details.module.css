@@ -1,4 +1,5 @@
 .container {
+    --details-transition: 240ms ease-in-out;
     min-height: 20px;
     padding: 0 var(--2-step);
     margin-bottom: var(--2-step);
@@ -32,17 +33,24 @@
 
 .toggle_button {
     flex: 1;
+    align-self: stretch;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: var(--step);
+    min-width: var(--touch-target-size);
+    min-height: var(--touch-target-size);
     background: transparent;
     cursor: pointer;
 }
 
+.toggle_button:focus-visible {
+    outline: 2px solid var(--button-accent-color);
+    outline-offset: -2px;
+}
+
 .chevron {
     color: var(--hint-color);
-    transition: transform 0.3s ease;
+    transition: transform var(--details-transition);
 }
 
 .chevron_open {
@@ -50,22 +58,30 @@
 }
 
 .info_container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--step);
-    opacity: 0;
-    max-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0fr);
     overflow: hidden;
-    transition: opacity 0.3s ease, max-height 0.3s ease;
+    transition: grid-template-rows var(--details-transition);
 }
 
 .info_container_open {
-    opacity: 1;
-    max-height: 500px;
+    grid-template-rows: minmax(0, 1fr);
 }
 
-.info_container_ident {
-    height: var(--step);
+.info_content {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--step);
+    padding-top: var(--2-step);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .info_container,
+    .chevron {
+        transition: none;
+    }
 }
 
 .row {

@@ -13,6 +13,7 @@ export const AssetListItem = ({
     index,
     style,
     isLoading,
+    selectedAddress,
     dataArray
 }: RowComponentProps<AssetListItemProps>): ReactElement | null => {
     const descriptionId = useId();
@@ -57,6 +58,7 @@ export const AssetListItem = ({
     }
 
     const item = dataArray[index];
+    const isCurrent = item.asset.address === selectedAddress;
 
     const usdAmount = parseFloat(item.balance) * item.asset.usdExchangeRate;
 
@@ -67,6 +69,7 @@ export const AssetListItem = ({
                 className={styles.token_button}
                 aria-label={`Select ${item.asset.name} (${item.asset.symbol})`}
                 aria-describedby={descriptionId}
+                aria-current={isCurrent || undefined}
                 onClick={item.onClick}
             >
                 <img
@@ -77,6 +80,24 @@ export const AssetListItem = ({
                     loading="lazy"
                     decoding="async"
                 />
+                {isCurrent && (
+                    <span className={styles.current_check} aria-hidden="true">
+                        <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                        >
+                            <path
+                                d="M3 6l2 2 4-4"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+                    </span>
+                )}
                 <span className={styles.info_container}>
                     <span className={styles.info_container_row}>
                         <span className={styles.info_container_row}>
