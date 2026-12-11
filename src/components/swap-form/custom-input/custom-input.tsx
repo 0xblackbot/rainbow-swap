@@ -3,6 +3,7 @@ import {ChangeEvent, forwardRef} from 'react';
 
 import {AssetSelector} from './asset-selector/asset-selector';
 import styles from './custom-input.module.css';
+import {QuoteValue} from './quote-value';
 import {useAssetBalanceSelector} from '../../../store/wallet/wallet-selectors';
 import {
     formatNumber,
@@ -22,6 +23,7 @@ interface Props {
     disabled: boolean;
     isError: boolean;
     isLoading: boolean;
+    isRoutePending: boolean;
     inputAssetUsdAmount: number;
 }
 
@@ -35,6 +37,7 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
             disabled,
             isError,
             isLoading,
+            isRoutePending,
             inputAssetUsdAmount
         },
         ref
@@ -98,9 +101,12 @@ export const CustomInput = forwardRef<HTMLInputElement, Props>(
                 </div>
 
                 <div className={styles.input_info}>
-                    <p className={styles.input_usd_balance}>
+                    <QuoteValue
+                        isPending={isRoutePending}
+                        className={styles.input_usd_balance}
+                    >
                         ${formatNumber(inputAssetUsdAmount, 2)}
-                    </p>
+                    </QuoteValue>
                     <Skeleton isLoading={isLoading}>
                         <div className={styles.input_info_balance}>
                             <p>

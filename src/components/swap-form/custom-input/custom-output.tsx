@@ -3,7 +3,7 @@ import {FC, memo} from 'react';
 
 import {AssetSelector} from './asset-selector/asset-selector';
 import styles from './custom-input.module.css';
-import {useIsRoutesLoadingSelector} from '../../../store/swap-routes/swap-routes-selectors';
+import {QuoteValue} from './quote-value';
 import {useAssetBalanceSelector} from '../../../store/wallet/wallet-selectors';
 import {
     formatNumber,
@@ -35,7 +35,6 @@ export const CustomOutput: FC<Props> = memo(
         inputAssetUsdAmount,
         outputAssetUsdAmount
     }) => {
-        const isRoutesLoading = useIsRoutesLoadingSelector();
         const balance = useAssetBalanceSelector(assetValue.address);
         const percentDiff = calcPercentDiff(
             inputAssetUsdAmount,
@@ -52,15 +51,13 @@ export const CustomOutput: FC<Props> = memo(
                             styles.output_wrapper
                         )}
                     >
-                        <span
-                            aria-hidden={isRoutePending}
-                            className={getClassName(
-                                styles.span_field,
-                                isRoutesLoading ? styles.span_pulsing : ''
-                            )}
+                        <QuoteValue
+                            as="span"
+                            isPending={isRoutePending}
+                            className={styles.span_field}
                         >
                             {inputValue}
-                        </span>
+                        </QuoteValue>
                     </div>
                     <Skeleton isLoading={isLoading}>
                         <AssetSelector
@@ -73,7 +70,10 @@ export const CustomOutput: FC<Props> = memo(
                 </div>
 
                 <div className={styles.input_info}>
-                    <p className={styles.input_usd_balance}>
+                    <QuoteValue
+                        isPending={isRoutePending}
+                        className={styles.input_usd_balance}
+                    >
                         ${formatNumber(outputAssetUsdAmount, 2)}{' '}
                         <span
                             className={
@@ -84,7 +84,7 @@ export const CustomOutput: FC<Props> = memo(
                         >
                             {formatPercentDiff(percentDiff)}
                         </span>
-                    </p>
+                    </QuoteValue>
                     <Skeleton isLoading={isLoading}>
                         <div className={styles.input_info_balance}>
                             <p>

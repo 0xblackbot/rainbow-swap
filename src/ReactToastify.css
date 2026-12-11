@@ -103,10 +103,3 @@
         margin-bottom: var(--toast-closed-margin);
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .rainbow-toast-enter,
-    .rainbow-toast-exit {
-        animation-duration: 1ms;
-    }
-}

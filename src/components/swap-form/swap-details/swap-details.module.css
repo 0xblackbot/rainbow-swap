@@ -77,13 +77,6 @@
     padding-top: var(--2-step);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .info_container,
-    .chevron {
-        transition: none;
-    }
-}
-
 .row {
     display: flex;
     align-items: center;

@@ -33,7 +33,7 @@ import {
 } from '../../store/settings/settings-selectors';
 import {
     useIsRoutesLoadingSelector,
-    useSwapDisplayDataSelector
+    useSwapQuoteAmountsSelector
 } from '../../store/swap-routes/swap-routes-selectors';
 import {toNano, toPlainDecimal} from '../../utils/big-int.utils';
 import {swapAssets} from '../../utils/swap-assets.utils';
@@ -51,7 +51,7 @@ export const SwapScreen = () => {
 
     const appStatus = useAppStatusSelector();
     const isAssetsInitialized = useIsAssetsInitializedSelector();
-    const swapDisplayData = useSwapDisplayDataSelector();
+    const quoteAmounts = useSwapQuoteAmountsSelector();
     const riskTolerance = useRiskToleranceSelector();
     const maxSplits = useMaxSplitsSelector();
     const maxSlippage = useMaxSlippageSelector();
@@ -82,11 +82,6 @@ export const SwapScreen = () => {
 
     const inputError = useInputError(nanoInputAssetAmount);
 
-    const outputAssetAmount =
-        swapDisplayData.outputAssetAmount === 0
-            ? ''
-            : toPlainDecimal(swapDisplayData.outputAssetAmount.toString());
-
     const {handleManualRefresh, isRouteReady} = useRefreshRoutes(
         nanoInputAssetAmount.toString(),
         inputAssetAddress,
@@ -98,6 +93,18 @@ export const SwapScreen = () => {
         disabledDexGroups
     );
     const isRoutePending = isValidInputAssetAmount && !isRouteReady;
+    const displayedQuote =
+        isValidInputAssetAmount &&
+        quoteAmounts &&
+        quoteAmounts.inputAssetAddress === inputAssetAddress &&
+        quoteAmounts.outputAssetAddress === outputAssetAddress
+            ? quoteAmounts
+            : undefined;
+    const outputAssetAmount = displayedQuote
+        ? toPlainDecimal(displayedQuote.outputAssetAmount.toString())
+        : '';
+    const inputAssetUsdAmount = displayedQuote?.inputAssetUsdAmount ?? 0;
+    const outputAssetUsdAmount = displayedQuote?.outputAssetUsdAmount ?? 0;
 
     const handleConnectClick = useCallback(() => inputRef.current?.blur(), []);
     const handleToggleAssetsClick = () => {
@@ -183,9 +190,8 @@ export const SwapScreen = () => {
                             isLoading={
                                 !isAssetsInitialized || isPairLinkLoading
                             }
-                            inputAssetUsdAmount={
-                                swapDisplayData.inputAssetUsdAmount
-                            }
+                            isRoutePending={isRoutePending}
+                            inputAssetUsdAmount={inputAssetUsdAmount}
                         />
                         <ToggleAssetsButton
                             disabled={isPairLinkLoading}
@@ -202,12 +208,8 @@ export const SwapScreen = () => {
                             isLoading={
                                 !isAssetsInitialized || isPairLinkLoading
                             }
-                            inputAssetUsdAmount={
-                                swapDisplayData.inputAssetUsdAmount
-                            }
-                            outputAssetUsdAmount={
-                                swapDisplayData.outputAssetUsdAmount
-                            }
+                            inputAssetUsdAmount={inputAssetUsdAmount}
+                            outputAssetUsdAmount={outputAssetUsdAmount}
                         />
                     </div>
                     {shouldReviewCompliance ? (

@@ -6,6 +6,14 @@ import {createEntity} from '../utils/create-entity';
 
 export interface SwapRoutesState {
     bestRouteResponse: LoadableEntityState<BestRouteResponse>;
+    // Keep the visible amounts available when a new request invalidates the route.
+    quoteAmounts?: {
+        inputAssetAddress: string;
+        outputAssetAddress: string;
+        inputAssetUsdAmount: number;
+        outputAssetAmount: number;
+        outputAssetUsdAmount: number;
+    };
     lastRequestId?: string;
     routeRequestKey?: string;
 }

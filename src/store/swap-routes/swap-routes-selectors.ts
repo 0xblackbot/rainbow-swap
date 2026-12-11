@@ -3,6 +3,9 @@ import {useSelector} from '../index';
 export const useIsRoutesLoadingSelector = () =>
     useSelector(({swapRoutes}) => swapRoutes.lastRequestId !== undefined);
 
+export const useSwapQuoteAmountsSelector = () =>
+    useSelector(({swapRoutes}) => swapRoutes.quoteAmounts);
+
 export const useHasSwapRouteErrorSelector = () =>
     useSelector(
         ({swapRoutes}) => swapRoutes.bestRouteResponse.error !== undefined
