@@ -11,9 +11,11 @@ An open source repository for the Rainbow Swap frontend interface and smart cont
 
 [Swap links and amount prefill](docs/swap-links.md)
 
-[Browser WebMCP swap quotes](docs/features/webmcp-swap-quotes.md)
+### Agent integrations
 
-[Hosted MCP discovery catalog](https://rainbow.ag/.well-known/ard.json)
+- Browser agents can call `get_swap_quote` on Rainbow.ag. [WebMCP guide](docs/features/webmcp-swap-quotes.md)
+- Remote MCP clients can connect to `https://api.rainbow.ag/api/mcp` over
+  Streamable HTTP and call `get_best_route`. [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/ag.rainbow%2Fswap/versions/latest) · [Agent discovery catalog](https://rainbow.ag/.well-known/ard.json)
 
 ### Socials / Contact
 

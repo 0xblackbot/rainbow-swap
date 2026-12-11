@@ -6,7 +6,7 @@
 > across routes when that improves the estimated result after gas costs.
 
 Rainbow screens jettons for trade restrictions and unexpected token-level
-fees. The token picker and quote tool expose token verification status.
+fees. The token picker and both quote tools expose token allowlist status.
 
 Swap links use `/<input>/<output>` with token slugs or jetton master
 addresses. Use `GRAM` for the native asset in new links. `TON` also resolves
@@ -18,7 +18,10 @@ In a WebMCP-capable browser, use `get_swap_quote` with `inputToken`,
 The tool returns an estimate and a prefilled swap link without connecting a
 wallet.
 
-In a remote MCP client, use `get_best_route` for a live route and a prefilled
+In a remote MCP client, connect to `https://api.rainbow.ag/api/mcp` using
+Streamable HTTP. No API key is required. The server is listed as
+`ag.rainbow/swap` in the official MCP Registry. Call `get_best_route` with
+`inputToken`, `outputToken`, and `inputAmount` for a live route and a prefilled
 swap link. Include `senderAddress` to also receive an unsigned TON Connect
 transaction for the user to approve in their wallet.
 
@@ -26,4 +29,8 @@ transaction for the user to approve in their wallet.
 
 - [Open Rainbow Swap](https://rainbow.ag/)
 - [Prefill a swap of 100 USDT to GRAM](https://rainbow.ag/USDT/GRAM?amount=100)
+
+## Agent discovery
+
+- [Official MCP Registry entry for ag.rainbow/swap](https://registry.modelcontextprotocol.io/v0.1/servers/ag.rainbow%2Fswap/versions/latest)
 - [Hosted MCP discovery catalog](https://rainbow.ag/.well-known/ard.json)
