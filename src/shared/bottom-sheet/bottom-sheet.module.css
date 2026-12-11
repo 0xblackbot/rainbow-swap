@@ -1,20 +1,30 @@
 .modal_backdrop {
     --sheet-viewport-height: 100vh;
+    --sheet-duration: var(--motion-duration-long);
+    --sheet-transition: var(--sheet-duration) var(--motion-ease-in);
     height: var(--sheet-viewport-height);
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    background-color: var(--backdrop-color);
+    background: transparent;
     display: flex;
     justify-content: center;
     align-items: flex-end;
     z-index: 100;
-    opacity: 0;
+    overflow: hidden;
     visibility: hidden;
-    transition:
-        opacity 0.4s ease-in-out,
-        visibility 0.4s ease-in-out;
+    transition: visibility 0s var(--sheet-duration);
+}
+
+.modal_backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--backdrop-color);
+    opacity: 0;
+    transition: opacity var(--sheet-transition);
+    pointer-events: none;
 }
 
 dialog.modal_backdrop {
@@ -26,6 +36,7 @@ dialog.modal_backdrop {
     border: 0;
     color: inherit;
     overflow: visible;
+    overflow: clip;
 }
 
 dialog.modal_backdrop::backdrop {
@@ -78,12 +89,15 @@ dialog.modal_backdrop::backdrop {
 }
 
 .modal_backdrop.open {
-    opacity: 1;
+    --sheet-duration: var(--motion-duration-extra-long);
+    --sheet-transition: var(--sheet-duration) var(--motion-ease-out);
     visibility: visible;
+    transition-delay: 0s;
 }
 
-dialog.modal_backdrop.open {
-    transition-property: opacity;
+.modal_backdrop.open:not(dialog)::before,
+dialog.modal_backdrop.open[data-entry-ready]::before {
+    opacity: 1;
 }
 
 .modal_content {
@@ -97,8 +111,8 @@ dialog.modal_backdrop.open {
     border-top-right-radius: var(--sheet-radius);
     background-color: var(--secondary-bg-color);
     overflow: hidden;
-    transform: translateY(100%);
-    transition: transform 0.4s ease-in-out;
+    transform: translate3d(0, 100%, 0);
+    transition: transform var(--sheet-transition);
 }
 
 @supports (height: 100dvh) {
@@ -113,12 +127,13 @@ dialog.modal_backdrop.open {
     }
 }
 
-.modal_backdrop.open .modal_content {
-    transform: translateY(0);
+.modal_backdrop.open:not(dialog) .modal_content,
+dialog.modal_backdrop.open[data-entry-ready] .modal_content {
+    transform: translate3d(0, 0, 0);
 }
 
-.modal_backdrop.close .modal_content {
-    transform: translateY(100%);
+.modal_backdrop.open .modal_content[data-dragging] {
+    transition: none;
 }
 
 .header_container {
@@ -129,6 +144,7 @@ dialog.modal_backdrop.open {
     box-sizing: border-box;
     min-height: 60px;
     padding: var(--header-inset) var(--header-inset) var(--half-step) var(--2-step);
+    touch-action: none;
 }
 
 .header_text {

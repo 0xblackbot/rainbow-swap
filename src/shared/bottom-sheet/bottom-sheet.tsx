@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import styles from './bottom-sheet.module.css';
+import {useSheetSwipe} from './use-sheet-swipe.hook';
 import {XIcon} from '../../assets/icons/XIcon/XIcon';
 import {useTrackPageView} from '../../hooks/use-analytics.hook';
 import {useEnableBackButton} from '../../hooks/use-enable-back-button.hook';
@@ -25,6 +26,8 @@ interface Props extends PropsWithChildren {
     headerTitle: string;
     returnFocus?: RefObject<HTMLButtonElement | null>;
 }
+
+const CLOSE_FALLBACK_MS = 500;
 
 const wrapDialogFocus = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== 'Tab') {
@@ -51,33 +54,44 @@ export const BottomSheet: FC<Props> = ({
     returnFocus,
     children
 }) => {
-    const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisible] = useState(isOpen);
     const headerId = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
     const restoreKeyboardFocus = useRef(false);
 
+    // Mount the content in the same commit that starts the transition.
+    if (isOpen && !isVisible) {
+        setIsVisible(true);
+    }
+
+    const swipeHandlers = useSheetSwipe(panelRef, isOpen, onClose);
     usePreventScroll(isOpen);
     useTrackPageView(headerTitle, isOpen);
     useEnableBackButton(isOpen, onClose);
 
     useEffect(() => {
-        if (isOpen) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setIsVisible(true);
-        } else {
-            const timer = setTimeout(() => setIsVisible(false), 400);
+        if (!isOpen && isVisible) {
+            const timer = setTimeout(
+                () => setIsVisible(false),
+                CLOSE_FALLBACK_MS
+            );
             return () => clearTimeout(timer);
         }
-    }, [isOpen]);
+    }, [isOpen, isVisible]);
 
     useLayoutEffect(() => {
         const dialog = dialogRef.current;
-        if (isOpen && isVisible && dialog && !dialog.open) {
-            restoreKeyboardFocus.current =
-                returnFocus?.current?.matches(':focus-visible') ?? false;
-            dialog.showModal();
-            dialog.focus({preventScroll: true});
-        } else if (!isOpen && dialog?.open) {
+        if (!dialog) {
+            return;
+        }
+
+        if (!isOpen) {
+            delete dialog.dataset.entryReady;
+            if (!dialog.open) {
+                return;
+            }
+
             dialog.close();
             const trigger = returnFocus?.current;
             if (restoreKeyboardFocus.current) {
@@ -85,22 +99,59 @@ export const BottomSheet: FC<Props> = ({
             } else if (document.activeElement === trigger) {
                 trigger?.blur();
             }
+            return;
         }
-    }, [isOpen, isVisible, returnFocus]);
+
+        if (!dialog.open) {
+            restoreKeyboardFocus.current =
+                returnFocus?.current?.matches(':focus-visible') ?? false;
+            // Focus the dialog before the browser can scroll to a moving child.
+            dialog.autofocus = true;
+            dialog.showModal();
+            if (document.activeElement !== dialog) {
+                dialog.focus({preventScroll: true});
+            }
+        }
+
+        if (dialog.hasAttribute('data-entry-ready')) {
+            return;
+        }
+
+        // Give the native dialog and the updated viewport one paint before the slide.
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+                dialog.dataset.entryReady = '';
+            });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [isOpen, returnFocus]);
 
     const className = getClassName(
         styles.modal_backdrop,
-        isOpen ? styles.open : styles.close
+        isOpen ? styles.open : ''
     );
     const content = (
         <ContentContainer>
             <div
+                ref={panelRef}
                 className={styles.modal_content}
                 onClick={e => e.stopPropagation()}
+                onTransitionEnd={event => {
+                    if (
+                        !isOpen &&
+                        event.target === event.currentTarget &&
+                        event.propertyName === 'transform'
+                    ) {
+                        setIsVisible(false);
+                    }
+                }}
             >
                 {isVisible && (
                     <>
-                        <div className={styles.header_container}>
+                        <div
+                            className={styles.header_container}
+                            {...swipeHandlers}
+                        >
                             <p id={headerId} className={styles.header_text}>
                                 {headerTitle}
                             </p>
@@ -150,7 +201,7 @@ export const BottomSheet: FC<Props> = ({
     }
 
     return (
-        <div className={className} onClick={onClose}>
+        <div className={className} inert={!isOpen} onClick={onClose}>
             {content}
         </div>
     );

@@ -75,11 +75,11 @@
 }
 
 .rainbow-toast-enter {
-    animation: rainbow-toast-slide-in 190ms ease-out both;
+    animation: rainbow-toast-slide-in var(--motion-duration-short) var(--motion-ease-out) both;
 }
 
 .rainbow-toast-exit {
-    animation: rainbow-toast-slide-out 200ms ease-out both;
+    animation: rainbow-toast-slide-out var(--motion-duration-extra-short) ease-out both;
     pointer-events: none;
 }
 

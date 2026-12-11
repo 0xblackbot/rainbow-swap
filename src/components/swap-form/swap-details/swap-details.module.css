@@ -1,5 +1,5 @@
 .container {
-    --details-transition: 240ms ease-in-out;
+    --details-transition: var(--motion-duration-short) var(--motion-ease-in);
     min-height: 20px;
     padding: 0 var(--2-step);
     margin-bottom: var(--2-step);
@@ -55,6 +55,11 @@
 
 .chevron_open {
     transform: rotate(180deg);
+}
+
+.chevron_open,
+.info_container_open {
+    --details-transition: var(--motion-duration-medium) var(--motion-ease-out);
 }
 
 .info_container {

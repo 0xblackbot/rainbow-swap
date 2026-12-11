@@ -134,6 +134,14 @@ input[type='number']::-webkit-outer-spin-button {
     --control-transition: background-color 140ms ease-out;
     --border-radius: calc(1.5 * var(--step));
 
+    --motion-duration-extra-short: 160ms;
+    --motion-duration-short: 180ms;
+    --motion-duration-medium: 200ms;
+    --motion-duration-long: 240ms;
+    --motion-duration-extra-long: 300ms;
+    --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --motion-ease-in: cubic-bezier(0.3, 0, 1, 1);
+
     --app-min-width: 320px;
     --app-max-width: 480px;
 

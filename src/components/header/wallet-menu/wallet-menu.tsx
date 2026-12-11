@@ -75,7 +75,7 @@ export const WalletMenu: FC<Props> = ({walletAddress}) => {
             <div
                 className={getClassName(
                     styles.container,
-                    isOpen ? styles.open : styles.close
+                    isOpen ? styles.open : ''
                 )}
             >
                 <Button
@@ -87,7 +87,7 @@ export const WalletMenu: FC<Props> = ({walletAddress}) => {
                     <span>{shortWalletAddress}</span>
                 </Button>
 
-                <div className={styles.menu_content}>
+                <div className={styles.menu_content} inert={!isOpen}>
                     <Button
                         size="s"
                         mode="gray"
@@ -142,8 +142,9 @@ export const WalletMenu: FC<Props> = ({walletAddress}) => {
             <div
                 className={getClassName(
                     styles.menu_backdrop,
-                    isOpen ? styles.open : styles.close
+                    isOpen ? styles.open : ''
                 )}
+                aria-hidden="true"
                 onClick={handleClose}
             ></div>
         </>

@@ -3,6 +3,18 @@
     z-index: 11;
 }
 
+.menu_backdrop,
+.menu_content {
+    --menu-duration: var(--motion-duration-medium);
+    --menu-transition: var(--menu-duration) var(--motion-ease-in);
+}
+
+.menu_backdrop.open,
+.container.open .menu_content {
+    --menu-duration: var(--motion-duration-long);
+    --menu-transition: var(--menu-duration) var(--motion-ease-out);
+}
+
 .menu_backdrop {
     position: fixed;
     top: 0;
@@ -15,13 +27,16 @@
     align-items: flex-end;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+    transition: opacity var(--menu-transition), visibility 0s var(--menu-duration);
+    pointer-events: none;
     z-index: 10;
 }
 
 .menu_backdrop.open {
     opacity: 1;
     visibility: visible;
+    transition-delay: 0s;
+    pointer-events: auto;
 }
 
 .menu_content {
@@ -36,16 +51,20 @@
     border: 1px solid var(--control-border-color);
     border-radius: 22px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    transform: translateX(50vw);
+    transform: translate3d(50vw, 0, 0);
     opacity: 0;
     visibility: hidden;
-    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+    transition:
+        transform var(--menu-transition),
+        opacity var(--menu-transition),
+        visibility 0s var(--menu-duration);
 }
 
 .container.open .menu_content {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     opacity: 1;
     visibility: visible;
+    transition-delay: 0s;
 }
 
 .menu_content .menu_button {
