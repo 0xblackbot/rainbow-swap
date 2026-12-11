@@ -15,7 +15,6 @@ import {
 import {setAssetsSearchValue} from '../../../../../store/initialized/runtime-actions';
 import {useAssetsSearchValueSelector} from '../../../../../store/initialized/runtime-selectors';
 import {useBalancesRecordSelector} from '../../../../../store/wallet/wallet-selectors';
-import {formatTokenBalance} from '../../../../../utils/format-number.utils';
 import {AssetNoResult} from '../asset-no-result/asset-no-result';
 import styles from '../asset-selector.module.css';
 import {sortAssets} from '../utils/sort-assets.utils';
@@ -42,46 +41,15 @@ export const AssetList: FC<Props> = ({selectedAddress, onChange}) => {
         [assetsList, balancesRecord]
     );
 
-    const data = useMemo(() => {
-        const listProps: AssetListItemProps = {
-            isLoading: isAssetsLoading,
-            selectedAddress,
-            dataArray: sortedAssetsList.map(asset => ({
-                asset,
-                balance: formatTokenBalance(
-                    balancesRecord[asset.address] ?? '0'
-                ),
-                onClick: () => onChange(asset)
-            }))
-        };
-
-        const isListEmpty =
-            !isAssetsLoading && listProps.dataArray.length === 0;
-
-        return {
-            listProps,
-            isListEmpty
-        };
-    }, [
-        isAssetsLoading,
+    const rowProps: AssetListItemProps = {
+        isLoading: isAssetsLoading,
         selectedAddress,
-        sortedAssetsList,
-        balancesRecord,
+        assets: sortedAssetsList,
+        balances: balancesRecord,
         onChange
-    ]);
-
-    const itemCount = useMemo(() => {
-        const dataLength =
-            searchValue === ''
-                ? data.listProps.dataArray.length + 1 // "Search hint" component
-                : data.listProps.dataArray.length;
-
-        if (isAssetsLoading) {
-            return Math.max(15, dataLength); // show skeletons
-        } else {
-            return dataLength;
-        }
-    }, [searchValue, isAssetsLoading, data.listProps.dataArray.length]);
+    };
+    const isListEmpty = !isAssetsLoading && sortedAssetsList.length === 0;
+    const itemCount = sortedAssetsList.length + (searchValue === '' ? 1 : 0);
 
     useEffect(() => {
         if (!isAssetsLoading && listRef.current) {
@@ -124,14 +92,18 @@ export const AssetList: FC<Props> = ({selectedAddress, onChange}) => {
                 )}
             </div>
             <div ref={divHeight.ref} className={styles.assets_list}>
-                {data.isListEmpty ? (
+                {isListEmpty ? (
                     <AssetNoResult />
                 ) : (
                     <List
                         listRef={listRef}
                         rowHeight={66}
-                        rowProps={data.listProps}
-                        rowCount={itemCount}
+                        rowProps={rowProps}
+                        rowCount={
+                            isAssetsLoading
+                                ? Math.max(15, itemCount)
+                                : itemCount
+                        }
                         rowComponent={AssetListItem}
                         style={{
                             width: '100%',

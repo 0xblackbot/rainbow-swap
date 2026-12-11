@@ -5,7 +5,10 @@ import styles from './asset-list-item.module.css';
 import {AssetListItemProps} from './asset-list-item.props';
 import {AlertIcon} from '../../../../../../assets/icons/AlertIcon/AlertIcon';
 import {describeAssetIdentity} from '../../../../../../utils/asset.utils';
-import {formatNumber} from '../../../../../../utils/format-number.utils';
+import {
+    formatNumber,
+    formatTokenBalance
+} from '../../../../../../utils/format-number.utils';
 import {Skeleton} from '../../../../../skeleton/skeleton';
 
 export const AssetListItem = ({
@@ -14,7 +17,9 @@ export const AssetListItem = ({
     style,
     isLoading,
     selectedAddress,
-    dataArray
+    assets,
+    balances,
+    onChange
 }: RowComponentProps<AssetListItemProps>): ReactElement | null => {
     const descriptionId = useId();
 
@@ -47,7 +52,7 @@ export const AssetListItem = ({
     }
 
     // List end
-    if (index >= dataArray.length) {
+    if (index >= assets.length) {
         return (
             <div style={style} {...ariaAttributes}>
                 <p className={styles.search_hint_text}>
@@ -57,24 +62,24 @@ export const AssetListItem = ({
         );
     }
 
-    const item = dataArray[index];
-    const isCurrent = item.asset.address === selectedAddress;
-
-    const usdAmount = parseFloat(item.balance) * item.asset.usdExchangeRate;
+    const asset = assets[index];
+    const isCurrent = asset.address === selectedAddress;
+    const balance = formatTokenBalance(balances[asset.address] ?? '0');
+    const usdAmount = parseFloat(balance) * asset.usdExchangeRate;
 
     return (
         <div style={style} {...ariaAttributes}>
             <button
                 type="button"
                 className={styles.token_button}
-                aria-label={`Select ${item.asset.name} (${item.asset.symbol})`}
+                aria-label={`Select ${asset.name} (${asset.symbol})`}
                 aria-describedby={descriptionId}
                 aria-current={isCurrent || undefined}
-                onClick={item.onClick}
+                onClick={() => onChange(asset)}
             >
                 <img
                     className={styles.img}
-                    src={item.asset.image}
+                    src={asset.image}
                     alt=""
                     aria-hidden="true"
                     loading="lazy"
@@ -102,20 +107,16 @@ export const AssetListItem = ({
                     <span className={styles.info_container_row}>
                         <span className={styles.info_container_row}>
                             <span className={styles.asset_symbol}>
-                                {item.asset.symbol}
+                                {asset.symbol}
                             </span>
-                            {item.asset.verification !== 'whitelist' && (
+                            {asset.verification !== 'whitelist' && (
                                 <AlertIcon width={16} height={16} />
                             )}
                         </span>
-                        <span className={styles.coin_balance}>
-                            {item.balance}
-                        </span>
+                        <span className={styles.coin_balance}>{balance}</span>
                     </span>
                     <span className={styles.info_container_row}>
-                        <span className={styles.asset_name}>
-                            {item.asset.name}
-                        </span>
+                        <span className={styles.asset_name}>{asset.name}</span>
                         <span className={styles.dollar_balance}>
                             ≈{formatNumber(usdAmount, 2)}$
                         </span>
@@ -123,7 +124,7 @@ export const AssetListItem = ({
                 </span>
             </button>
             <span id={descriptionId} hidden>
-                {`${describeAssetIdentity(item.asset)} Balance ${item.balance} ${item.asset.symbol}.`}
+                {`${describeAssetIdentity(asset)} Balance ${balance} ${asset.symbol}.`}
             </span>
         </div>
     );

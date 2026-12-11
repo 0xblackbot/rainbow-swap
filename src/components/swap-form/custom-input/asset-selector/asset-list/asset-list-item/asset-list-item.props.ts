@@ -1,11 +1,11 @@
 import {Asset} from 'rainbow-swap-sdk';
 
+import {BalancesRecord} from '../../../../../../types/balances-record.type';
+
 export interface AssetListItemProps {
     isLoading: boolean;
     selectedAddress: string;
-    dataArray: {
-        asset: Asset;
-        balance: string;
-        onClick: () => void;
-    }[];
+    assets: Asset[];
+    balances: BalancesRecord;
+    onChange: (asset: Asset) => void;
 }
